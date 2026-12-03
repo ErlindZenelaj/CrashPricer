@@ -59,21 +59,21 @@
   }
 
   /* ---------- state ---------- */
-  const target = { p: 0, mx: 0, my: 0 };
-  const cur    = { p: 0, mx: 0, my: 0 };
+  const target = { mx: 0, my: 0 };
+  const cur    = { mx: 0, my: 0 };
   let chapter = -1;
   let running = false;
-  let inView = true;
+  let inView = false;
 
-  /* On wide screens the section slides in underneath the card above it
+  /* The section slides in underneath the card above it
      (a negative top margin) and is uncovered as that card lifts away.
      The story starts once it is fully uncovered. */
   let lead = 0;
   function readLead() { lead = Math.max(0, -parseFloat(getComputedStyle(experience).marginTop) || 0); }
 
   function readScroll() {
-    const span = experience.offsetHeight - innerHeight - lead;
-    target.p = span > 0 ? clamp((-experience.getBoundingClientRect().top - lead) / span) : 0;
+    const span = experience.offsetHeight - stage.offsetHeight - lead;
+    return span > 0 ? clamp((-experience.getBoundingClientRect().top - lead) / span) : 0;
   }
 
   function onPointer(e) {
@@ -107,11 +107,11 @@
 
   /* ---------- frame ---------- */
   function frame() {
-    cur.p  = lerp(cur.p,  target.p,  0.12);
+    if (!inView) { running = false; return; }
+    const p = readScroll();
     cur.mx = lerp(cur.mx, target.mx, 0.06);
     cur.my = lerp(cur.my, target.my, 0.06);
 
-    const p = cur.p;
     const isSmall = small.matches;
 
     /* hero copy leaves */
@@ -119,7 +119,7 @@
     hero.style.opacity   = String(1 - out);
     hero.style.transform = `translate3d(0, ${-46 * out}px, 0) scale(${1 - 0.045 * out})`;
 
-    setChapter(chapterAt(target.p));
+    setChapter(chapterAt(p));
 
     /* device attitude */
     const damp = isSmall ? 0.45 : 1;
@@ -151,8 +151,7 @@
 
     /* keep going only while something is still easing toward its target;
        a scroll or a pointer move starts it again (see kick) */
-    const moving = Math.abs(cur.p - target.p) > 0.0005
-      || Math.abs(cur.mx - target.mx) > 0.0005
+    const moving = Math.abs(cur.mx - target.mx) > 0.0005
       || Math.abs(cur.my - target.my) > 0.0005;
     if (moving) {
       requestAnimationFrame(frame);
@@ -162,7 +161,7 @@
   }
 
   function kick() {
-    if (running) return;
+    if (running || !inView) return;
     running = true;
     requestAnimationFrame(frame);
   }
@@ -179,20 +178,11 @@
     { rootMargin: '10% 0px' }
   ).observe(experience);
 
-  addEventListener('scroll', () => { readScroll(); kick(); }, { passive: true });
-  let knownWidth = innerWidth;
-  addEventListener('resize', () => {
-    /* the phone toolbar sliding in and out resizes only the height, and
-       every height this script uses is read live in readScroll() */
-    if (innerWidth !== knownWidth) { knownWidth = innerWidth; readLead(); }
-    readScroll();
-    kick();
-  }, { passive: true });
+  addEventListener('scroll', kick, { passive: true });
+  // The sticky stage only resizes when its CSS viewport height or width changes.
+  new ResizeObserver(() => { readLead(); kick(); }).observe(stage);
   stage.addEventListener('pointermove', onPointer, { passive: true });
   stage.addEventListener('pointerleave', () => { target.mx = 0; target.my = 0; kick(); }, { passive: true });
 
   readLead();
-  readScroll();
-  cur.p = target.p;
-  kick();
 })();

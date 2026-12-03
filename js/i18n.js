@@ -32,16 +32,16 @@
     'Breathe.': 'Merr frymë.',
     'A clearer repair estimate, from a few photos.': 'Një vlerësim më i qartë riparimi, nga disa foto.',
     'Your car. Your city. A more relevant estimate.': 'Makina jote. Qyteti yt. Një vlerësim më i përshtatshëm.',
-    'Two photos to start. Three for a clearer picture.': 'Dy foto për të filluar. Tri për një pamje më të qartë.',
-    'See the range. Understand the repair.': 'Shiko intervalin. Kupto riparimin.',
-    'Compare the price. Pick your shop.': 'Krahaso çmimin. Zgjidh servisin.',
+    'Add at least 2 clear photos of the damage. We recommend 3.': 'Shto të paktën 2 foto të qarta të dëmit. Rekomandojmë 3.',
+    'See what the estimate covers and when a shop needs to inspect the car.': 'Shiko çfarë mbulon vlerësimi dhe kur servisi duhet ta kontrollojë veturën.',
+    'Request offers, compare prices and repair times, then choose a shop.': 'Kërko oferta, krahaso çmimet dhe kohën e riparimit, pastaj zgjidh një servis.',
     'Find nearby work. Quote it. Book it.': 'Gjej punë afër. Dërgo ofertën. Rezervo.',
-    'Visible bodywork damage, with an estimated repair range based on your photos and vehicle details.': 'Dëmtime të dukshme të karrocerisë, me një interval riparimi bazuar në fotot dhe të dhënat e automjetit.',
+    'CrashPricer uses your photos and vehicle details to estimate visible bodywork repairs. Parts that may need replacing require a separate quote from a repair shop.': 'CrashPricer përdor fotot dhe të dhënat e veturës për të vlerësuar riparimin e dëmeve të dukshme të karrocerisë. Për pjesët që mund të duhen ndërruar, kërko një ofertë të veçantë nga servisi.',
     'A few photos. Your next step, sorted.': 'Disa foto. Hapi yt i radhës, i zgjidhur.',
     'Volkswagen Golf · Rear bumper': 'Volkswagen Golf · Parakolpi i pasmë',
-    '85% · AI-supported': '85% · Me mbështetje AI',
-    'Sand, prime + Full repaint': 'Lëmim, astar + Rilyerje e plotë',
-    '1 offer from 1 shop': '1 ofertë nga 1 punëtori',
+    'AI-supported': 'Me mbështetje nga AI',
+    'Repair and painting': 'Riparim dhe lyerje',
+    '2 offers from 2 shops': '2 oferta nga 2 servise',
     'Send your request. Choose your offer. Keep the dates and the details together, right where you need them.': 'Dërgo kërkesën. Zgjidh ofertën. Mbaji datat dhe detajet bashkë, aty ku të duhen.',
     'CRASHPRICER / 01': 'CRASHPRICER / 01',
     'A clearer road ahead.': 'Një rrugë më e qartë përpara.',
@@ -75,6 +75,17 @@
     'Your next step, handled.': 'Hapi yt i radhës, i zgjidhur.',
     'Photograph the damage, review the estimate and send your request. Nearby repair shops can respond with an offer.': 'Fotografo dëmtimin, kontrollo vlerësimin dhe dërgo kërkesën. Punëtoritë afër mund të përgjigjen me ofertë.',
     'TWO SIDES. ONE SMOOTHER REPAIR.': 'DY PALË. NJË RIPARIM MË I LEHTË.',
+    'Messages': 'Mesazhet',
+    'In-app messaging': 'Mesazhe në aplikacion',
+    'Example Auto Repair': 'Example Auto Repair',
+    'Does 9:00 work for drop-off?': 'A të përshtatet ora 9:00 për ta sjellë makinën?',
+    'Example conversation': 'Shembull bisede',
+    'Driver': 'Shoferi',
+    'Yes, 9:00 works.': 'Po, ora 9:00 më përshtatet.',
+    'Drop-off confirmed': 'Dorëzimi u konfirmua',
+    'Message your repair shop': 'Shkruaji servisit tënd',
+    'Once you accept an offer, chat with the shop in CrashPricer. Confirm drop-off, ask about the repair, and arrange pickup in the same conversation.': 'Pasi ta pranosh ofertën, shkruaji servisit në CrashPricer. Konfirmo dorëzimin e veturës, pyet për riparimin dhe cakto marrjen e saj në të njëjtën bisedë.',
+    'A driver and repair shop confirming a drop-off time in chat': 'Shoferi dhe servisi konfirmojnë orën e dorëzimit të veturës në bisedë',
     'Good for your car.': 'Mirë për veturën.',
     'Great for your shop.': 'Shkëlqyeshëm për punëtorinë.',
     'Follow the journey from the other side. Set your area, send an offer and keep your booked work in view.': 'Shiko procesin nga ana tjetër. Cakto zonën, dërgo ofertë dhe ndiq punët e rezervuara.',
@@ -83,9 +94,9 @@
     '02 / Offers': '02 / Ofertat',
     '03 / Bookings': '03 / Rezervimet',
     'CONNECTED.': 'TË LIDHUR.',
-    'Your area. Your next opportunity.': 'Zona jote. Mundësia jote e radhës.',
-    'Your price. Your schedule. Your offer.': 'Çmimi yt. Orari yt. Oferta jote.',
-    'Accepted. Scheduled. All in one place.': 'Pranuar. Planifikuar. Gjithçka në një vend.',
+    'Choose your coverage area to find nearby repair requests.': 'Zgjidh zonën e mbulimit për të gjetur kërkesa për riparim pranë teje.',
+    'Send a price and repair dates, then track your offers.': 'Dërgo çmimin dhe datat e riparimit, pastaj ndiq ofertat e tua.',
+    'See drop-off and pickup dates, and message the customer from the booking.': 'Shiko datat e dorëzimit dhe marrjes së veturës, dhe shkruaji klientit nga rezervimi.',
     /* — chrome — */
     'Skip to content': 'Kalo te përmbajtja',
     'CrashPricer home': 'CrashPricer, faqja kryesore',
@@ -111,8 +122,7 @@
     'Vehicle body damage, handled from your phone': 'Dëmtimet e karrocerisë, të zgjidhura nga telefoni',
     'Scan the damage.': 'Skano dëmtimin.',
     'Know the price.': 'Mëso çmimin.',
-    'Photograph the damaged panel and CrashPricer returns an estimated repair range in euros — then puts your request in front of repair shops nearby.':
-      'Fotografo panelin e dëmtuar dhe CrashPricer të kthen një interval të vlerësuar riparimi në euro — pastaj ia dërgon kërkesën punëtorive afër teje.',
+    'Get an AI repair estimate from your damage photos, or request offers from nearby repair shops without AI.': 'Merr një vlerësim të riparimit me AI nga fotot e dëmit ose kërko oferta nga serviset pranë teje pa përdorur AI-në.',
     'Start a scan': 'Fillo një skanim',
     'See how it works': 'Shiko si funksionon',
     'per scan': 'për skanim',
@@ -132,7 +142,7 @@
     'Guided capture': 'Fotografim i udhëzuar',
     'Step 2 of 4 · Photos': 'Hapi 2 nga 4 · Fotot',
     'Photos added': 'Foto të shtuara',
-    '3 of 3 · All set': '3 nga 3 · Gati',
+    '3 of 3 added · All set': 'U shtuan 3 nga 3 · Gjithçka gati',
     'Camera or library': 'Kamera ose galeria',
     'Estimated repair cost': 'Kosto e vlerësuar e riparimit',
     'Evidence': 'Dëshmia',
@@ -142,7 +152,7 @@
     '3 offers from 3 shops': '3 oferta nga 3 punëtori',
     'Audi A4 · Rear bumper': 'Audi A4 · Parakolpi i pasmë',
     'Prishtina': 'Prishtinë',
-    'Ready in 2 days': 'Gati për 2 ditë',
+    '2-day repair': 'Riparim për 2 ditë',
     'New request': 'Kërkesë e re',
     'Rear bumper · Crack': 'Parakolpi i pasmë · Plasaritje',
     'Owner estimate': 'Vlerësimi i pronarit',
@@ -158,7 +168,7 @@
     'Priced against local body and paint rates': 'Çmuar sipas tarifave lokale të karrocerisë dhe ngjyrës',
     'Nothing to install, nothing to book': 'Asgjë për të instaluar, asgjë për të rezervuar',
     '02 — Photos': '02 — Fotot',
-    'Two photos. Three is better.': 'Dy foto. Tri janë më mirë.',
+    'Add damage photos.': 'Shto fotot e dëmit.',
     'Add at least two clear shots of the damaged panel — camera or library, your call. Three makes the estimate stronger, and you can drop any of them before continuing.':
       'Shto të paktën dy foto të qarta të panelit të dëmtuar — kamera ose galeria, si të duash. Tri e forcojnë vlerësimin, dhe mund t’i heqësh para se të vazhdosh.',
     'Two to continue, three recommended': 'Dy për të vazhduar, tri të rekomanduara',
@@ -278,11 +288,9 @@
     'Rates from local auto body and paint shops, not a generic table. The estimate screen names the pricing source it used so you can see what the range is based on.':
       'Nga tarifat e punëtorive lokale të karrocerisë dhe ngjyrës, jo nga një tabelë e përgjithshme. Ekrani i vlerësimit e emërton burimin e çmimeve që ka përdorur, që ta shohësh mbi çfarë bazohet intervali.',
     'Is the estimate a final price?': 'A është vlerësimi çmim përfundimtar?',
-    'No. It is a range with an evidence score attached, and it can change after clearer photos or a shop inspection. The binding numbers are the offers repair shops send you afterwards.':
-      'Jo. Është një interval me një pikëzim dëshmie, dhe mund të ndryshojë pas fotove më të qarta ose një inspektimi në punëtori. Shifrat detyruese janë ofertat që të dërgojnë punëtoritë më pas.',
+    'No. The estimate shows a price range and the evidence behind it. Clearer photos or an inspection may change the range. The repair shop confirms the final price.': 'Jo. Vlerësimi tregon një interval çmimi dhe të dhënat mbi të cilat bazohet. Fotot më të qarta ose një kontroll mund ta ndryshojnë intervalin. Servisi konfirmon çmimin përfundimtar.',
     'How do repair shops see my request?': 'Si e shohin punëtoritë kërkesën time?',
-    'Only when you publish it. Shops whose coverage area includes your location receive the case with the photos and the detected damage, and can reply with an offer. Most reply within a few hours.':
-      'Vetëm kur ta publikosh. Punëtoritë, zona e mbulimit e të cilave përfshin vendndodhjen tënde, e marrin rastin me fotot dhe dëmtimin e identifikuar, dhe mund të përgjigjen me një ofertë. Shumica përgjigjen brenda pak orësh.',
+    'Nearby repair shops can send you offers after you publish a request. You choose which details to share, such as photos, notes, or an AI estimate. Your name and phone number stay private until you accept an offer.': 'Serviset pranë teje mund të të dërgojnë oferta pasi ta publikosh kërkesën. Ti zgjedh cilat të dhëna të ndash, si fotot, shënimet ose vlerësimin e AI-së. Emri dhe telefoni yt mbeten privatë derisa ta pranosh një ofertë.',
     'What happens to the offers I don’t take?': 'Çfarë ndodh me ofertat që nuk i pranoj?',
     'Accepting one offer notifies that shop and declines the others automatically — you don’t have to turn anyone down yourself. Until you accept, nothing is committed, and there is a free window to withdraw a booking afterwards.':
       'Pranimi i një oferte njofton atë punëtori dhe i refuzon të tjerat automatikisht — nuk duhet t’i refuzosh vetë. Derisa të pranosh, asgjë nuk është e detyrueshme, dhe ka një afat pa pagesë për ta tërhequr rezervimin më pas.',
@@ -335,7 +343,7 @@
 
   const original = new Map();      // text node  -> English
   const originalHtml = new Map();  // element    -> English innerHTML
-  const originalAttr = new Map();  // element    -> English aria-label
+  const originalAttrs = { 'aria-label': new Map(), alt: new Map() };
   let lang = 'en';
 
   function skipped(node) {
@@ -371,10 +379,12 @@
       el.innerHTML = value || originalHtml.get(el);
     }
 
-    for (const el of document.querySelectorAll('[aria-label]')) {
-      if (!originalAttr.has(el)) originalAttr.set(el, el.getAttribute('aria-label'));
-      const source = originalAttr.get(el);
-      el.setAttribute('aria-label', (sq && LOOKUP[norm(source)]) || source);
+    for (const [attr, originals] of Object.entries(originalAttrs)) {
+      for (const el of document.querySelectorAll(`[${attr}]`)) {
+        if (!originals.has(el)) originals.set(el, el.getAttribute(attr));
+        const source = originals.get(el);
+        el.setAttribute(attr, (sq && LOOKUP[norm(source)]) || source);
+      }
     }
 
     document.documentElement.lang = sq ? 'sq' : 'en';

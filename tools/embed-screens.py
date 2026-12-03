@@ -24,8 +24,8 @@ import sys
 
 
 # Every app capture also ships 480 px wide (<name>-480.jpg) for phones and
-# 1x screens; one sizes value everywhere, so a screenshot used in several
-# places is fetched once. The phones are never shown wider than ~390 CSS px.
+# 1x screens. Reused captures share a default sizes value so they are fetched
+# once, while smaller standalone phones can declare their own size.
 # Captures the hero doesn't show at first load are fetched at low priority,
 # behind the stylesheets, fonts and the hero's own phones; the hero's mark
 # themselves with an explicit fetchpriority in the template.
@@ -70,7 +70,9 @@ def responsive_captures(page):
         if not os.path.isfile(os.path.join(ROOT, stem + '-480.jpg')):
             raise SystemExit('Missing 480 px capture: %s-480.jpg (sips --resampleWidth 480)' % stem)
         attrs = before + after
-        extra = ' srcset="%s-480.jpg 480w, %s.jpg 780w" sizes="%s"' % (stem, stem, SIZES)
+        extra = ' srcset="%s-480.jpg 480w, %s.jpg 780w"' % (stem, stem)
+        if 'sizes=' not in attrs:
+            extra += ' sizes="%s"' % SIZES
         if 'fetchpriority=' not in attrs:
             extra += ' fetchpriority="low"'
         return '<img%ssrc="%s.jpg"%s%s />' % (before, stem, extra, after.rstrip())
@@ -263,7 +265,7 @@ def main():
             if not os.path.isfile(os.path.join(ROOT, relative)):
                 raise SystemExit('Missing app capture: ' + relative)
             page = page.replace('<!--SCREEN %s-->' % name,
-                                '<img class="app-capture" src="%s" alt="" width="780" height="1691" decoding="async" />' % relative)
+                                '<img class="app-capture" loading="lazy" src="%s" alt="" width="780" height="1691" decoding="async" />' % relative)
         if '<!--SCREEN ' in page:
             raise SystemExit('Unmapped app capture')
         page = responsive_captures(page)

@@ -409,6 +409,77 @@ html { scroll-padding-top: 90px; }
 .shop-scroll .showcase-phone { width:230px; left:calc(50% - 115px); }
 .shop-scroll .showcase-tabs { margin-top:22px; }
 
+/* Booking messages */
+#messages { background:var(--canvas-2); }
+.messaging { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); align-items:center; gap:clamp(24px, 5vw, 72px); }
+.messaging__copy h2 { margin-top:12px; }
+.messaging__copy > p:last-child { margin-top:18px; max-width:42ch; color:var(--text-2); }
+.message-story {
+ --chat-progress:1;
+ position:relative; isolation:isolate; overflow:hidden;
+ display:grid; align-items:center; min-height:390px; padding:clamp(16px, 3.4vw, 46px);
+ border-radius:28px; color:#f3fbf6;
+ background:radial-gradient(ellipse at 83% 36%, #245a49, #132d2b 48%, #0d191d 80%);
+}
+.message-story__portal {
+ position:absolute; inset:7% -12% -24% 39%; pointer-events:none;
+ transform:translateX(calc(72px * (1 - var(--chat-progress)))) scale(calc(.84 + .16 * var(--chat-progress)));
+}
+.message-story__portal::before {
+ content:""; position:absolute; inset:0;
+ border-radius:50%; border:1px solid #9ef5bd60;
+ box-shadow:0 0 0 14px #67eea217, 0 0 0 36px #67eea211, inset 0 0 36px #67eea225;
+}
+.message-story__portal .capture-device {
+ width:54%; max-width:234px; left:24%; top:8%;
+ transform:rotate(-11deg); box-shadow:0 28px 45px #030c0ccc, var(--shell);
+}
+.message-story__exchange { position:relative; width:64%; max-width:340px; }
+.message-story__label { margin-bottom:16px; color:#abdfc7; font-size:.69rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.message-story__thread { position:relative; list-style:none; display:grid; gap:12px; margin:0; padding:0 0 0 13px; }
+.message-story__thread::before, .message-story__thread::after {
+ content:""; position:absolute; inset:0 auto 0 0; width:2px; border-radius:2px; pointer-events:none;
+}
+.message-story__thread::before { background:#8beab64a; }
+.message-story__thread::after { background:#8af5af; transform-origin:top; transform:scaleY(var(--chat-progress)); }
+.message-story__bubble {
+ --arrival:clamp(0, calc((var(--chat-progress) - .08) * 3), 1);
+ justify-self:start; padding:10px clamp(10px, 1.4vw, 16px);
+ border:1px solid #dfeee6;
+ background:#f1faf4; color:#122b26; border-radius:3px 15px 15px 15px;
+ opacity:var(--arrival); transform:translateX(calc(38px * (1 - var(--arrival))));
+ font-size:clamp(.8rem, 1.3vw, 1.02rem); line-height:1.25; font-weight:650;
+}
+.message-story__bubble b { display:block; margin-bottom:4px; color:#28674e; font-size:.69rem; }
+.message-story__bubble--driver {
+ --arrival:clamp(0, calc((var(--chat-progress) - .36) * 3.7), 1);
+ justify-self:end; margin-right:6%; color:#eaffef; background:#153d33; border-color:#3f7d64;
+ border-radius:15px 15px 3px 15px;
+}
+.message-story__bubble--driver b { color:#b3e5cc; }
+.message-story__receipt {
+ --arrival:clamp(0, calc((var(--chat-progress) - .61) * 3), 1);
+ display:flex; align-items:center; gap:10px; justify-self:start;
+ padding:9px clamp(10px, 1.5vw, 18px); border-radius:14px; background:#a7f4b9; color:#10291d;
+ opacity:var(--arrival); transform-origin:0 50%;
+ transform:translateY(calc(22px * (1 - var(--arrival)))) scale(calc(.94 + .06 * var(--arrival)));
+}
+.message-story__check {
+ flex:none; display:grid; place-items:center; width:27px; height:27px; border-radius:50%;
+ background:#123e29; color:#dcfce6; font-size:.92rem; font-weight:800;
+}
+.message-story__receipt b { display:block; font-size:.7rem; }
+.message-story__receipt strong { display:block; font-size:clamp(1.45rem, 2.7vw, 2.35rem); letter-spacing:-.045em; line-height:1.04; font-variant-numeric:tabular-nums; }
+@media (max-width:780px) {
+ .messaging { grid-template-columns:minmax(0, 1fr); }
+ .message-story { min-height:330px; }
+}
+@media (max-width:460px) {
+ .message-story { min-height:300px; border-radius:22px; }
+ .message-story__portal { inset:10% -16% -15% 33%; }
+ .message-story__exchange { width:71%; }
+}
+
 /* ══════════ SECTION HAND-OFFS ══════════
    Every seam is the curtain lift from the opening card. A
    [data-curtain] section lifts away with the scan line riding its bottom
@@ -420,29 +491,33 @@ html { scroll-padding-top: 90px; }
    runs a frame behind the scroll. Earlier sections sit above later ones;
    cinematic.js only lights the edge line.                              */
 .curtain-edge { display:none; }
+@media (max-height:740px) {
+ #messages > .messaging { position:relative; top:auto; }
+}
 @media (prefers-reduced-motion:no-preference) {
  .spot-hero { z-index:9; }
  .expand { z-index:8; }
  .experience { z-index:7; }
- #shops { z-index:5; }
+ #shops { z-index:6; }
+ #messages { z-index:5; }
  #faq { z-index:4; background:var(--canvas); }
  #get { z-index:3; }
  .foot { position:relative; z-index:2; }
 
  /* slid in under the screen before; links land where the content starts */
- #tour, #shops, #faq, #get { margin-top:calc(-1 * var(--scene-height)); scroll-margin-top:calc(-1 * var(--scene-height) - 90px); }
+ #tour, #shops, #messages, #faq, #get { margin-top:calc(-1 * var(--scene-height)); scroll-margin-top:calc(-1 * var(--scene-height) - 90px); }
  /* the two pinned stages grow by the screen they are held under */
  #tour { height:calc(3.2 * var(--scene-height)); }
  #shops { height:calc(3.9 * var(--scene-height)); }
  /* the rest hold their content with sticky, starting where it already
     sits (below the section's top padding), for one screen of scroll */
- #faq > .wrap, #get > .wrap { position:sticky; top:var(--sec-y); }
- #faq::after, #get::after { content:""; display:block; height:var(--scene-height); }
+ #messages > .wrap, #faq > .wrap, #get > .wrap { position:sticky; top:var(--sec-y); }
+ #messages::after, #faq::after, #get::after { content:""; display:block; height:var(--scene-height); }
  /* The FAQ is a screen of its own: it fills the view, and is held still
     for a beat once the shop section has lifted clear, before it lifts off
     the final screen in turn. Shorter than that, the two curtains crossed
     it at once and it was never on screen whole. */
- #faq > .wrap { min-height:calc(var(--scene-height) - 2 * var(--sec-y)); align-content:center; }
+ #messages > .wrap, #faq > .wrap { min-height:calc(var(--scene-height) - 2 * var(--sec-y)); align-content:center; }
  #faq::after { height:calc(1.6 * var(--scene-height)); }
  /* clip, not hidden: hidden makes a scroll container and sticky stops */
  #get { overflow:clip; }
@@ -559,16 +634,14 @@ html { scroll-padding-top: 90px; }
  .capture-device { box-shadow:0 18px 30px -18px #08152570, var(--shell); }
 }
 @media (max-width:860px) and (prefers-reduced-motion:no-preference) {
- /* arrival only; no looping drift once it has landed */
- .rig__fan { animation:none; }
+ /* Paint the headline and main screenshot at their final position on first load. */
+ .spot-hero__title > span, .rig__main, .rig, .rig__fan { animation:none; }
  .rig__side, .rig__side--r { animation:side-in .5s ease-out .75s backwards; }
  .portal__scan { animation:none; transform:translateY(110px); }
  .scene__beam::before, .motion-ribbon > div { animation:none; }
- /* a flick on a phone travels screens, not lines: the scroll-driven
-    stages get a longer runway so each step doesn't fly past */
- /* every beat takes about the same scroll: ~1.3 screens for the card to
-    open, per walkthrough chapter and per shop phone */
- #tour { height:calc(3.6 * var(--scene-height)); }
- .experience { height:calc(680vh + var(--scene-height)); }
- #shops { height:calc(4.6 * var(--scene-height)); }
+ /* The card opens in under one viewport. Each chapter and each shop
+    screen gets roughly one viewport of native scrolling. */
+ #tour { height:calc(3 * var(--scene-height)); }
+ .experience { height:calc(6 * var(--scene-height)); }
+ #shops { height:calc(4 * var(--scene-height)); }
 }

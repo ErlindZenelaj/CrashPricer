@@ -20,6 +20,7 @@
   const expand = document.querySelector('.expand');
   const walkthrough = document.getElementById('experience');
   const shop = document.querySelector('.shop-scroll');
+  const messageStory = document.querySelector('.message-story');
   /* the scroll-driven gallery in cinematic.css, when the browser has it */
   const timeline = CSS.supports('animation-timeline: scroll()');
   const progress = document.querySelector('.reading-progress');
@@ -109,6 +110,7 @@
     const heroH = hero ? hero.offsetHeight : 0;
     const expandR = expand && !staticCard.matches ? expand.getBoundingClientRect() : null;
     const expandH = expand ? expand.offsetHeight : 0;
+    const panel = !still && messageStory.getBoundingClientRect();
     const rects = layers.map((layer) => layer.getBoundingClientRect());
     let seams = null, docH = 0, shopR = null, shopH = 0;
     if (!still) {
@@ -119,6 +121,15 @@
     }
 
     /* ── write ── */
+    if (panel) {
+      // The shop curtain can cover the scene even after it enters the viewport.
+      const end = Math.min(panel.bottom, vh);
+      const start = Math.max(panel.top, 0);
+      const chatProgress = clamp((end - Math.max(0, shopR.bottom)) / Math.max(1, end - start));
+      put(messageStory, '--chat-progress', chatProgress.toFixed(3));
+    } else {
+      put(messageStory, '--chat-progress', null);
+    }
     travel(heroR, boxTop, heroH, vh);
     const x = opening(expandR, expandH, vh);
     /* the card's price glyphs stay unrendered while the hero still covers
@@ -385,7 +396,7 @@
   const devices = [...document.querySelectorAll('[data-device]')];
   const caption = document.querySelector('.showcase-caption');
   const showcase = document.querySelector('.shop-scroll .app-showcase');
-  const captions = ['Your area. Your next opportunity.', 'Your price. Your schedule. Your offer.', 'Accepted. Scheduled. All in one place.'];
+  const captions = ['Choose your coverage area to find nearby repair requests.', 'Send a price and repair dates, then track your offers.', 'See drop-off and pickup dates, and message the customer from the booking.'];
   let active = -1;
   let placed = 0;
   let spread = innerWidth < 600 ? 145 : 280;
@@ -444,7 +455,7 @@
      idle, so a phone that scrolls into view for the first time does not
      hold the scroll up while its image is decoded. */
   addEventListener('load', () => {
-    const pending = [...document.querySelectorAll('img[src*="assets/app/web/"]')];
+    const pending = [...document.querySelectorAll('img[src*="assets/app/web/"]:not([loading="lazy"])')];
     const done = new Set();
     const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 120));
     const next = () => {

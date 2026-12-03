@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>CrashPricer — Scan the damage. Know the price.</title>
-<meta name="description" content="Photograph a damaged panel and CrashPricer returns an estimated repair range in euros, then brings repair shops to you with real offers. Scan, estimate, compare, book — from your phone." />
+<meta name="description" content="Get an AI estimate from damage photos or request offers without AI. Compare repair shops, book a repair, and message your shop in CrashPricer." />
 <meta name="theme-color" content="#0B1016" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/logo/appicon-256.png" />
@@ -1684,21 +1684,94 @@ clip-path:inset(max(0px, calc(((100% - var(--ch)) / 2 + 36px) * (1 - var(--x))))
 .shop-scroll .showcase-stage { height:570px; margin-top:10px; }
 .shop-scroll .showcase-phone { width:230px; left:calc(50% - 115px); }
 .shop-scroll .showcase-tabs { margin-top:22px; }
+#messages { background:var(--canvas-2); }
+.messaging { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); align-items:center; gap:clamp(24px, 5vw, 72px); }
+.messaging__copy h2 { margin-top:12px; }
+.messaging__copy > p:last-child { margin-top:18px; max-width:42ch; color:var(--text-2); }
+.message-story {
+--chat-progress:1;
+position:relative; isolation:isolate; overflow:hidden;
+display:grid; align-items:center; min-height:390px; padding:clamp(16px, 3.4vw, 46px);
+border-radius:28px; color:#f3fbf6;
+background:radial-gradient(ellipse at 83% 36%, #245a49, #132d2b 48%, #0d191d 80%);
+}
+.message-story__portal {
+position:absolute; inset:7% -12% -24% 39%; pointer-events:none;
+transform:translateX(calc(72px * (1 - var(--chat-progress)))) scale(calc(.84 + .16 * var(--chat-progress)));
+}
+.message-story__portal::before {
+content:""; position:absolute; inset:0;
+border-radius:50%; border:1px solid #9ef5bd60;
+box-shadow:0 0 0 14px #67eea217, 0 0 0 36px #67eea211, inset 0 0 36px #67eea225;
+}
+.message-story__portal .capture-device {
+width:54%; max-width:234px; left:24%; top:8%;
+transform:rotate(-11deg); box-shadow:0 28px 45px #030c0ccc, var(--shell);
+}
+.message-story__exchange { position:relative; width:64%; max-width:340px; }
+.message-story__label { margin-bottom:16px; color:#abdfc7; font-size:.69rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.message-story__thread { position:relative; list-style:none; display:grid; gap:12px; margin:0; padding:0 0 0 13px; }
+.message-story__thread::before, .message-story__thread::after {
+content:""; position:absolute; inset:0 auto 0 0; width:2px; border-radius:2px; pointer-events:none;
+}
+.message-story__thread::before { background:#8beab64a; }
+.message-story__thread::after { background:#8af5af; transform-origin:top; transform:scaleY(var(--chat-progress)); }
+.message-story__bubble {
+--arrival:clamp(0, calc((var(--chat-progress) - .08) * 3), 1);
+justify-self:start; padding:10px clamp(10px, 1.4vw, 16px);
+border:1px solid #dfeee6;
+background:#f1faf4; color:#122b26; border-radius:3px 15px 15px 15px;
+opacity:var(--arrival); transform:translateX(calc(38px * (1 - var(--arrival))));
+font-size:clamp(.8rem, 1.3vw, 1.02rem); line-height:1.25; font-weight:650;
+}
+.message-story__bubble b { display:block; margin-bottom:4px; color:#28674e; font-size:.69rem; }
+.message-story__bubble--driver {
+--arrival:clamp(0, calc((var(--chat-progress) - .36) * 3.7), 1);
+justify-self:end; margin-right:6%; color:#eaffef; background:#153d33; border-color:#3f7d64;
+border-radius:15px 15px 3px 15px;
+}
+.message-story__bubble--driver b { color:#b3e5cc; }
+.message-story__receipt {
+--arrival:clamp(0, calc((var(--chat-progress) - .61) * 3), 1);
+display:flex; align-items:center; gap:10px; justify-self:start;
+padding:9px clamp(10px, 1.5vw, 18px); border-radius:14px; background:#a7f4b9; color:#10291d;
+opacity:var(--arrival); transform-origin:0 50%;
+transform:translateY(calc(22px * (1 - var(--arrival)))) scale(calc(.94 + .06 * var(--arrival)));
+}
+.message-story__check {
+flex:none; display:grid; place-items:center; width:27px; height:27px; border-radius:50%;
+background:#123e29; color:#dcfce6; font-size:.92rem; font-weight:800;
+}
+.message-story__receipt b { display:block; font-size:.7rem; }
+.message-story__receipt strong { display:block; font-size:clamp(1.45rem, 2.7vw, 2.35rem); letter-spacing:-.045em; line-height:1.04; font-variant-numeric:tabular-nums; }
+@media (max-width:780px) {
+.messaging { grid-template-columns:minmax(0, 1fr); }
+.message-story { min-height:330px; }
+}
+@media (max-width:460px) {
+.message-story { min-height:300px; border-radius:22px; }
+.message-story__portal { inset:10% -16% -15% 33%; }
+.message-story__exchange { width:71%; }
+}
 .curtain-edge { display:none; }
+@media (max-height:740px) {
+#messages > .messaging { position:relative; top:auto; }
+}
 @media (prefers-reduced-motion:no-preference) {
 .spot-hero { z-index:9; }
 .expand { z-index:8; }
 .experience { z-index:7; }
-#shops { z-index:5; }
+#shops { z-index:6; }
+#messages { z-index:5; }
 #faq { z-index:4; background:var(--canvas); }
 #get { z-index:3; }
 .foot { position:relative; z-index:2; }
-#tour, #shops, #faq, #get { margin-top:calc(-1 * var(--scene-height)); scroll-margin-top:calc(-1 * var(--scene-height) - 90px); }
+#tour, #shops, #messages, #faq, #get { margin-top:calc(-1 * var(--scene-height)); scroll-margin-top:calc(-1 * var(--scene-height) - 90px); }
 #tour { height:calc(3.2 * var(--scene-height)); }
 #shops { height:calc(3.9 * var(--scene-height)); }
-#faq > .wrap, #get > .wrap { position:sticky; top:var(--sec-y); }
-#faq::after, #get::after { content:""; display:block; height:var(--scene-height); }
-#faq > .wrap { min-height:calc(var(--scene-height) - 2 * var(--sec-y)); align-content:center; }
+#messages > .wrap, #faq > .wrap, #get > .wrap { position:sticky; top:var(--sec-y); }
+#messages::after, #faq::after, #get::after { content:""; display:block; height:var(--scene-height); }
+#messages > .wrap, #faq > .wrap { min-height:calc(var(--scene-height) - 2 * var(--sec-y)); align-content:center; }
 #faq::after { height:calc(1.6 * var(--scene-height)); }
 #get { overflow:clip; }
 .curtain-edge { display:block; position:absolute; z-index:80; left:0; right:0; bottom:0; height:2px; pointer-events:none; opacity:0; transition:opacity .3s;
@@ -1793,13 +1866,13 @@ to { translate:0 var(--hero-lift-distance); }
 .capture-device { box-shadow:0 18px 30px -18px #08152570, var(--shell); }
 }
 @media (max-width:860px) and (prefers-reduced-motion:no-preference) {
-.rig__fan { animation:none; }
+.spot-hero__title > span, .rig__main, .rig, .rig__fan { animation:none; }
 .rig__side, .rig__side--r { animation:side-in .5s ease-out .75s backwards; }
 .portal__scan { animation:none; transform:translateY(110px); }
 .scene__beam::before, .motion-ribbon > div { animation:none; }
-#tour { height:calc(3.6 * var(--scene-height)); }
-.experience { height:calc(680vh + var(--scene-height)); }
-#shops { height:calc(4.6 * var(--scene-height)); }
+#tour { height:calc(3 * var(--scene-height)); }
+.experience { height:calc(6 * var(--scene-height)); }
+#shops { height:calc(4 * var(--scene-height)); }
 }
 </style>
 </head>
@@ -1831,6 +1904,7 @@ to { translate:0 var(--hero-lift-distance); }
     <nav class="nav__links" aria-label="Primary">
       <a href="#experience">For drivers</a>
       <a href="#shops">For repair shops</a>
+      <a href="#messages">Messages</a>
       <a href="#faq">FAQ</a>
     </nav>
 
@@ -1853,6 +1927,7 @@ to { translate:0 var(--hero-lift-distance); }
 <div class="mobilemenu" id="mobilemenu" hidden>
   <a href="#experience">For drivers</a>
   <a href="#shops">For repair shops</a>
+  <a href="#messages">Messages</a>
   <a href="#faq">FAQ</a>
   <a class="btn btn--ink" href="#get"><span>Coming soon</span></a>
   <div class="langtoggle langtoggle--menu" role="group" aria-label="Language">
@@ -1874,7 +1949,7 @@ to { translate:0 var(--hero-lift-distance); }
     <div class="spot-hero__copy">
       <p class="spot-hero__eyebrow"><span aria-hidden="true"></span>THE REPAIR APP</p>
       <h1 id="hero-title" class="spot-hero__title"><span class="spot-hero__l1">Scan the damage.</span> <span class="spot-hero__l2">Know the <em>price.</em></span></h1>
-      <p class="spot-hero__sub">Photograph the damaged panel and CrashPricer returns an estimated repair range in euros — then puts your request in front of repair shops nearby.</p>
+      <p class="spot-hero__sub">Get an AI repair estimate from your damage photos, or request offers from nearby repair shops without AI.</p>
       <div class="spot-hero__cta">
         <a class="btn btn--green btn--lg magnetic" href="#get">
           <span>Coming soon</span>
@@ -1890,12 +1965,12 @@ to { translate:0 var(--hero-lift-distance); }
     <div class="rig" aria-hidden="true">
       <span class="rig__shaft"></span>
       <div class="rig__fan">
-        <div class="capture-device rig__side rig__side--l"><img src="assets/app/web/offers.jpg" srcset="assets/app/web/offers-480.jpg 480w, assets/app/web/offers.jpg 780w" sizes="(max-width: 860px) 260px, 390px" alt="" width="780" height="1691" fetchpriority="auto" decoding="async" /></div>
-        <div class="capture-device rig__side rig__side--r"><img src="assets/app/web/repairs.jpg" srcset="assets/app/web/repairs-480.jpg 480w, assets/app/web/repairs.jpg 780w" sizes="(max-width: 860px) 260px, 390px" alt="" width="780" height="1691" fetchpriority="auto" decoding="async" /></div>
+        <div class="capture-device rig__side rig__side--l"><img src="assets/app/web/offers.jpg" srcset="assets/app/web/offers-480.jpg 480w, assets/app/web/offers.jpg 780w" sizes="(max-width: 860px) 260px, 390px" alt="" width="780" height="1691" fetchpriority="low" decoding="async" /></div>
+        <div class="capture-device rig__side rig__side--r"><img src="assets/app/web/repairs.jpg" srcset="assets/app/web/repairs-480.jpg 480w, assets/app/web/repairs.jpg 780w" sizes="(max-width: 860px) 260px, 390px" alt="" width="780" height="1691" fetchpriority="low" decoding="async" /></div>
         <div class="capture-device rig__main">
           <img src="assets/app/web/photos.jpg" srcset="assets/app/web/photos-480.jpg 480w, assets/app/web/photos.jpg 780w" sizes="(max-width: 860px) 260px, 390px" alt="" width="780" height="1691" fetchpriority="high" decoding="async" />
           <div class="rig__screen">
-            <img class="rig__next" src="assets/app/web/estimate.jpg" srcset="assets/app/web/estimate-480.jpg 480w, assets/app/web/estimate.jpg 780w" sizes="(max-width: 860px) 260px, 390px" alt="" width="780" height="1691" fetchpriority="auto" decoding="async" />
+            <img class="rig__next" src="assets/app/web/estimate.jpg" srcset="assets/app/web/estimate-480.jpg 480w, assets/app/web/estimate.jpg 780w" sizes="(max-width: 860px) 260px, 390px" alt="" width="780" height="1691" fetchpriority="low" decoding="async" />
             <span class="rig__beam"></span>
           </div>
         </div>
@@ -1984,11 +2059,11 @@ to { translate:0 var(--hero-lift-distance); }
           <span class="phone__side phone__side--down" aria-hidden="true"></span>
           <div class="phone__bezel">
             <div class="phone__screen" id="screens">
-              <div class="scr is-on" data-scr="0"><img class="app-capture" src="assets/app/web/home.jpg" srcset="assets/app/web/home-480.jpg 480w, assets/app/web/home.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
-              <div class="scr" data-scr="1"><img class="app-capture" src="assets/app/web/vehicle.jpg" srcset="assets/app/web/vehicle-480.jpg 480w, assets/app/web/vehicle.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
-              <div class="scr" data-scr="2"><img class="app-capture" src="assets/app/web/photos.jpg" srcset="assets/app/web/photos-480.jpg 480w, assets/app/web/photos.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
-              <div class="scr" data-scr="3"><img class="app-capture" src="assets/app/web/estimate.jpg" srcset="assets/app/web/estimate-480.jpg 480w, assets/app/web/estimate.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
-              <div class="scr" data-scr="4"><img class="app-capture" src="assets/app/web/offers.jpg" srcset="assets/app/web/offers-480.jpg 480w, assets/app/web/offers.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
+              <div class="scr is-on" data-scr="0"><img class="app-capture" loading="lazy" src="assets/app/web/home.jpg" srcset="assets/app/web/home-480.jpg 480w, assets/app/web/home.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
+              <div class="scr" data-scr="1"><img class="app-capture" loading="lazy" src="assets/app/web/vehicle.jpg" srcset="assets/app/web/vehicle-480.jpg 480w, assets/app/web/vehicle.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
+              <div class="scr" data-scr="2"><img class="app-capture" loading="lazy" src="assets/app/web/photos.jpg" srcset="assets/app/web/photos-480.jpg 480w, assets/app/web/photos.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
+              <div class="scr" data-scr="3"><img class="app-capture" loading="lazy" src="assets/app/web/estimate.jpg" srcset="assets/app/web/estimate-480.jpg 480w, assets/app/web/estimate.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
+              <div class="scr" data-scr="4"><img class="app-capture" loading="lazy" src="assets/app/web/offers.jpg" srcset="assets/app/web/offers-480.jpg 480w, assets/app/web/offers.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
             </div>
             <span class="phone__glare" aria-hidden="true"></span>
           </div>
@@ -2003,7 +2078,7 @@ to { translate:0 var(--hero-lift-distance); }
           <div><p class="orb__k">Last scan</p><p class="orb__v">Volkswagen Golf · Rear bumper</p></div>
         </div>
         <div class="orb" data-ch="0" style="--x:34%;--y:20%;--z:130px">
-          <p class="orb__k">Estimated repair cost</p><p class="orb__big orb__big--sm"><span class="cur cur--pre">€</span>70–160<span class="cur cur--post">&nbsp;€</span></p>
+          <p class="orb__k">Estimated repair cost</p><p class="orb__big orb__big--sm"><span class="cur cur--pre">€</span>100–210<span class="cur cur--post">&nbsp;€</span></p>
         </div>
 
         <div class="orb" data-ch="1" style="--x:-42%;--y:-26%;--z:120px">
@@ -2020,7 +2095,7 @@ to { translate:0 var(--hero-lift-distance); }
           <p class="orb__k">Guided capture</p><p class="orb__v">Step 2 of 4 · Photos</p>
         </div>
         <div class="orb" data-ch="2" style="--x:34%;--y:22%;--z:80px">
-          <p class="orb__k">Photos added</p><p class="orb__v orb__v--green">3 of 3 · All set</p>
+          <p class="orb__k">Photos added</p><p class="orb__v orb__v--green">3 of 3 added · All set</p>
         </div>
         <div class="orb" data-ch="2" style="--x:36%;--y:-30%;--z:60px">
           <p class="orb__v">Camera or library</p>
@@ -2031,20 +2106,20 @@ to { translate:0 var(--hero-lift-distance); }
           <p class="orb__big"><span class="cur cur--pre">€</span><span data-odo="100">100</span> – <span class="cur cur--pre">€</span><span data-odo="210">210</span><span class="cur cur--post">&nbsp;€</span></p>
         </div>
         <div class="orb" data-ch="3" style="--x:34%;--y:24%;--z:80px">
-          <p class="orb__k">Evidence</p><p class="orb__v orb__v--green">85% · AI-supported</p>
+          <p class="orb__k">Evidence</p><p class="orb__v orb__v--green">AI-supported</p>
         </div>
         <div class="orb" data-ch="3" style="--x:36%;--y:-30%;--z:105px">
-          <p class="orb__v">Sand, prime + Full repaint</p>
+          <p class="orb__v">Repair and painting</p>
         </div>
 
         <div class="orb" data-ch="4" style="--x:-44%;--y:-28%;--z:120px">
-          <p class="orb__k">Your offers</p><p class="orb__v">1 offer from 1 shop</p>
+          <p class="orb__k">Your offers</p><p class="orb__v">2 offers from 2 shops</p>
         </div>
         <div class="orb" data-ch="4" style="--x:-42%;--y:6%;--z:65px">
-          <p class="orb__k">Volkswagen Golf · Rear bumper</p><p class="orb__big orb__big--sm"><span class="cur cur--pre">€</span>85<span class="cur cur--post">&nbsp;€</span></p>
+          <p class="orb__k">Volkswagen Golf · Rear bumper</p><p class="orb__big orb__big--sm"><span class="cur cur--pre">€</span>155<span class="cur cur--post">&nbsp;€</span></p>
         </div>
         <div class="orb" data-ch="4" style="--x:34%;--y:22%;--z:95px">
-          <p class="orb__k">Prishtina</p><p class="orb__v">Ready in 2 days</p>
+          <p class="orb__k">Prishtina</p><p class="orb__v">2-day repair</p>
         </div>
       </div>
     </div>
@@ -2059,20 +2134,20 @@ to { translate:0 var(--hero-lift-distance); }
       </article>
       <article class="step" data-ch="2">
         <p class="step__n">02 — Photos</p>
-        <h2 class="step__h">Two photos. Three is better.</h2>
-        <p class="step__p">Two photos to start. Three for a clearer picture.</p>
+        <h2 class="step__h">Add damage photos.</h2>
+        <p class="step__p">Add at least 2 clear photos of the damage. We recommend 3.</p>
 
       </article>
       <article class="step" data-ch="3">
         <p class="step__n">03 — Estimate</p>
         <h2 class="step__h">A real number, before you go.</h2>
-        <p class="step__p">See the range. Understand the repair.</p>
+        <p class="step__p">See what the estimate covers and when a shop needs to inspect the car.</p>
 
       </article>
       <article class="step" data-ch="4">
         <p class="step__n">04 — Offers</p>
         <h2 class="step__h">Shops come to you.</h2>
-        <p class="step__p">Compare the price. Pick your shop.</p>
+        <p class="step__p">Request offers, compare prices and repair times, then choose a shop.</p>
 
       </article>
     </div>
@@ -2097,16 +2172,44 @@ to { translate:0 var(--hero-lift-distance); }
     <div class="showcase-tabs" role="group" aria-label="Repair shop app screens"><button type="button" class="is-active" data-showcase="0" aria-pressed="true">01 / Coverage</button><button type="button" data-showcase="1" aria-pressed="false">02 / Offers</button><button type="button" data-showcase="2" aria-pressed="false">03 / Bookings</button></div>
     <div class="showcase-stage">
       <div class="showcase-word" aria-hidden="true">CONNECTED.</div>
-      <div class="capture-device showcase-phone" data-device="0"><img src="assets/app/web/coverage.jpg" srcset="assets/app/web/coverage-480.jpg 480w, assets/app/web/coverage.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Repair shop coverage area with a selectable radius" width="780" height="1691" decoding="async" /></div>
-      <div class="capture-device showcase-phone" data-device="1"><img src="assets/app/web/shop-offers.jpg" srcset="assets/app/web/shop-offers-480.jpg 480w, assets/app/web/shop-offers.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Repair shop offer tracking" width="780" height="1691" decoding="async" /></div>
-      <div class="capture-device showcase-phone" data-device="2"><img src="assets/app/web/shop-booking.jpg" srcset="assets/app/web/shop-booking-480.jpg 480w, assets/app/web/shop-booking.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Accepted repair booking and scheduled dates" width="780" height="1691" decoding="async" /></div>
+      <div class="capture-device showcase-phone" data-device="0"><img loading="lazy" src="assets/app/web/coverage.jpg" srcset="assets/app/web/coverage-480.jpg 480w, assets/app/web/coverage.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Repair shop coverage area with a selectable radius" width="780" height="1691" decoding="async" /></div>
+      <div class="capture-device showcase-phone" data-device="1"><img loading="lazy" src="assets/app/web/shop-offers.jpg" srcset="assets/app/web/shop-offers-480.jpg 480w, assets/app/web/shop-offers.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Repair shop offer tracking" width="780" height="1691" decoding="async" /></div>
+      <div class="capture-device showcase-phone" data-device="2"><img loading="lazy" src="assets/app/web/shop-booking.jpg" srcset="assets/app/web/shop-booking-480.jpg 480w, assets/app/web/shop-booking.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Accepted repair booking and scheduled dates" width="780" height="1691" decoding="async" /></div>
     </div>
-    <p class="showcase-caption" aria-live="polite">Your area. Your next opportunity.</p>
+    <p class="showcase-caption" aria-live="polite">Choose your coverage area to find nearby repair requests.</p>
   </div>
   <span class="curtain-edge" aria-hidden="true"></span>
 </section>
 
-<!-- ══════════════════ COVERAGE ══════════════════ -->
+<section class="sec" id="messages" aria-labelledby="messages-title" data-curtain>
+  <div class="wrap messaging">
+    <div class="messaging__copy">
+      <p class="kicker">In-app messaging</p>
+      <h2 class="sech" id="messages-title">Message your repair shop</h2>
+      <p>Once you accept an offer, chat with the shop in CrashPricer. Confirm drop-off, ask about the repair, and arrange pickup in the same conversation.</p>
+    </div>
+    <div class="message-story">
+      <div class="message-story__portal">
+        <div class="capture-device">
+          <img src="assets/app/web/chat.jpg" srcset="assets/app/web/chat-480.jpg 480w, assets/app/web/chat.jpg 780w" fetchpriority="low" alt="A driver and repair shop confirming a drop-off time in chat" width="780" height="1691" sizes="(max-width: 680px) 38vw, 230px" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="message-story__exchange">
+        <p class="message-story__label">Example conversation</p>
+        <ol class="message-story__thread">
+          <li class="message-story__bubble message-story__bubble--shop"><b>Example Auto Repair</b><p>Does 9:00 work for drop-off?</p></li>
+          <li class="message-story__bubble message-story__bubble--driver"><b>Driver</b><p>Yes, 9:00 works.</p></li>
+          <li class="message-story__receipt">
+            <span class="message-story__check" aria-hidden="true">✓</span>
+            <div><b>Drop-off confirmed</b><strong>09:00</strong></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <span class="curtain-edge" aria-hidden="true"></span>
+</section>
+
 <!-- ══════════════════ FAQ ══════════════════ -->
 <section class="sec" id="faq" data-curtain>
   <div class="wrap faqgrid">
@@ -2118,16 +2221,16 @@ to { translate:0 var(--hero-lift-distance); }
     <div class="faq">
       <details class="qa reveal">
         <summary>What exactly does CrashPricer estimate?<span class="qa__x" aria-hidden="true"></span></summary>
-        <p>Visible bodywork damage, with an estimated repair range based on your photos and vehicle details.</p>
+        <p>CrashPricer uses your photos and vehicle details to estimate visible bodywork repairs. Parts that may need replacing require a separate quote from a repair shop.</p>
       </details>
 
       <details class="qa reveal">
         <summary>Is the estimate a final price?<span class="qa__x" aria-hidden="true"></span></summary>
-        <p>No. It is a range with an evidence score attached, and it can change after clearer photos or a shop inspection. The binding numbers are the offers repair shops send you afterwards.</p>
+        <p>No. The estimate shows a price range and the evidence behind it. Clearer photos or an inspection may change the range. The repair shop confirms the final price.</p>
       </details>
       <details class="qa reveal">
         <summary>How do repair shops see my request?<span class="qa__x" aria-hidden="true"></span></summary>
-        <p>Only when you publish it. Shops whose coverage area includes your location receive the case with the photos and the detected damage, and can reply with an offer. Most reply within a few hours.</p>
+        <p>Nearby repair shops can send you offers after you publish a request. You choose which details to share, such as photos, notes, or an AI estimate. Your name and phone number stay private until you accept an offer.</p>
       </details>
 
 
@@ -2159,7 +2262,7 @@ to { translate:0 var(--hero-lift-distance); }
         <div class="phone__body">
           <div class="phone__bezel">
             <div class="phone__screen">
-              <div class="scr is-on"><img class="app-capture" src="assets/app/web/home.jpg" srcset="assets/app/web/home-480.jpg 480w, assets/app/web/home.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
+              <div class="scr is-on"><img class="app-capture" loading="lazy" src="assets/app/web/home.jpg" srcset="assets/app/web/home-480.jpg 480w, assets/app/web/home.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="" width="780" height="1691" decoding="async" /></div>
             </div>
             <span class="phone__glare"></span>
           </div>
