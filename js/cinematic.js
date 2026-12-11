@@ -20,7 +20,8 @@
   const expand = document.querySelector('.expand');
   const walkthrough = document.getElementById('experience');
   const shop = document.querySelector('.shop-scroll');
-  const messageStory = document.querySelector('.message-story');
+  const messages = document.getElementById('messages');
+  const chat = messages && messages.querySelector('.messaging');
   /* the scroll-driven gallery in cinematic.css, when the browser has it */
   const timeline = CSS.supports('animation-timeline: scroll()');
   const progress = document.querySelector('.reading-progress');
@@ -110,25 +111,26 @@
     const heroH = hero ? hero.offsetHeight : 0;
     const expandR = expand && !staticCard.matches ? expand.getBoundingClientRect() : null;
     const expandH = expand ? expand.offsetHeight : 0;
-    const panel = !still && messageStory.getBoundingClientRect();
     const rects = layers.map((layer) => layer.getBoundingClientRect());
-    let seams = null, docH = 0, shopR = null, shopH = 0;
+    let seams = null, docH = 0, shopR = null, shopH = 0, chatR = null;
     if (!still) {
       seams = curtains.map((a) => ({ a, end: a.offsetTop + a.offsetHeight }));
       docH = document.documentElement.scrollHeight;
       shopR = shop.getBoundingClientRect();
+      chatR = chat.getBoundingClientRect();
       shopH = shop.offsetHeight;
     }
 
     /* ── write ── */
-    if (panel) {
-      // The shop curtain can cover the scene even after it enters the viewport.
-      const end = Math.min(panel.bottom, vh);
-      const start = Math.max(panel.top, 0);
-      const chatProgress = clamp((end - Math.max(0, shopR.bottom)) / Math.max(1, end - start));
-      put(messageStory, '--chat-progress', chatProgress.toFixed(3));
-    } else {
-      put(messageStory, '--chat-progress', null);
+    /* The messages section plays in once the shop curtain above it has
+       lifted most of the way (see the CSS); covered again, it resets so
+       it plays the next time you arrive. Between the two lines it keeps
+       whatever it was, so it never flickers at the edge. */
+    if (messages && chat) {
+      setFlag(messages, 'is-armed', !still);
+      if (still) setFlag(messages, 'is-in', true);
+      else if (shopR.bottom < chatR.top + chatR.height * 0.3) setFlag(messages, 'is-in', true);
+      else if (shopR.bottom > Math.min(chatR.bottom, vh)) setFlag(messages, 'is-in', false);
     }
     travel(heroR, boxTop, heroH, vh);
     const x = opening(expandR, expandH, vh);
@@ -261,9 +263,25 @@
       wipes++;
       schedule();
     };
-    const rest = () => { clearTimeout(timer); timer = 0; wipes = WIPES; hero.dataset.state = 'price'; };
+    const rest = () => {
+      clearTimeout(timer); timer = 0; wipes = WIPES;
+      if (hero.dataset.state === 'price') return;
+      hero.dataset.state = 'price';
+      // Still a scan pass, not a jump cut: the line rides the wipe down.
+      hero.classList.add('is-wiping');
+      setTimeout(() => hero.classList.remove('is-wiping'), WIPE);
+    };
     restScan = () => { if (hero.dataset.state !== 'price' || wipes < WIPES) rest(); };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }).observe(hero);
+    /* The clock runs off the lit phone itself, not the section. On a phone
+       the hero copy fills the first screen and the device starts below the
+       fold; timed off the section, the first wipe landed before anyone had
+       seen the photos screen. Wait until most of the phone is on screen. */
+    const litPhone = hero.querySelector('.rig__main') || hero;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting && e.intersectionRatio >= 0.69;
+      if (!visible) { clearTimeout(timer); timer = 0; }
+      schedule();
+    }, { threshold: [0, 0.7] }).observe(litPhone);
     document.addEventListener('visibilitychange', schedule);
     reduced.addEventListener('change', () => (reduced.matches ? rest() : schedule()));
     if (reduced.matches) rest();
@@ -417,8 +435,21 @@
      the page does. Stepping only at each third left long stretches where
      the screen sat still under a moving finger, which reads as a stalled
      scroll. Places wrap round the back, fading out as they cross. */
-  function placeGallery(f) {
-    placed = f;
+  /* Each step eases: the front phone rests for GALLERY_HOLD of the step at
+     either end, then glides to the next place. Linear, no phone was ever
+     centred for more than an instant, so the gallery read as a constant
+     drift with a dead stop at the end. The CSS keyframes are this same
+     formula, written out by tools/gallery-keyframes.py (HOLD there). */
+  const GALLERY_HOLD = 0.14;
+  function easeStep(f) {
+    const whole = Math.min(Math.floor(f), 1);
+    const u = clamp((f - whole - GALLERY_HOLD) / (1 - 2 * GALLERY_HOLD));
+    return whole + u * u * (3 - 2 * u);
+  }
+
+  function placeGallery(raw) {
+    placed = raw;
+    const f = easeStep(raw);
     devices.forEach((device, i) => {
       const d = (((i - f + 1.5) % 3) + 3) % 3 - 1.5;
       const near = Math.min(1, Math.abs(d));

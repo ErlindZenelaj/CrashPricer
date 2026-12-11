@@ -252,7 +252,7 @@ def main():
         captures = {
             'home-scan-first': 'home', 'vehicle-details': 'vehicle',
             'damage-photos': 'photos', 'estimate-result': 'estimate',
-            'offers-list': 'offers', 'make-an-offer': 'offer-sent',
+            'offers-list': 'offers',
             'shops-market': 'coverage',
         }
         with open(os.path.join(ROOT, 'index.template.html'), encoding='utf-8') as fh:

@@ -30,14 +30,27 @@
 
   const STORY    = 4;      // chapters that carry copy (screens 1-4)
   const HERO_OUT = 0.10;   // progress at which the hero copy has left
+  const SETTLED  = HERO_OUT * 1.6;   // progress at which the device is in place
+
+  /* When the home screen hands over to the first chapter. On desktop the
+     device is on screen from the start, so it goes as the hero copy goes.
+     On a phone the device rises from below the copy and only arrives at
+     SETTLED; switching earlier swapped the home screen out mid-rise, before
+     anyone had seen it. There it holds until the device is up, plus a beat
+     (the section is made taller to match: cinematic.css). */
+  let homeEnd = HERO_OUT;
 
   /* Device attitude per screen, anchored at each screen's midpoint in the
      scroll and interpolated between — always moving, never spinning. */
   const ANCHOR = [];       // p position of each screen's midpoint
-  ANCHOR[0] = HERO_OUT / 2;
-  for (let i = 1; i <= STORY; i++) {
-    ANCHOR[i] = HERO_OUT + ((i - 0.5) / STORY) * (1 - HERO_OUT);
+  function layout() {
+    homeEnd = small.matches ? 0.22 : HERO_OUT;
+    ANCHOR[0] = homeEnd / 2;
+    for (let i = 1; i <= STORY; i++) {
+      ANCHOR[i] = homeEnd + ((i - 0.5) / STORY) * (1 - homeEnd);
+    }
   }
+  layout();
 
   const ROT_Y = [-16, -9,  -2,  9, -6];
   const ROT_X = [  7,  5,   3, -2,  4];
@@ -85,8 +98,8 @@
 
   /* Chapter 0 is the hero; 1-4 are the story. */
   function chapterAt(p) {
-    if (p < HERO_OUT) return 0;
-    const storyP = (p - HERO_OUT) / (1 - HERO_OUT);
+    if (p < homeEnd) return 0;
+    const storyP = (p - homeEnd) / (1 - homeEnd);
     return 1 + clamp(Math.floor(storyP * STORY), 0, STORY - 1);
   }
 
@@ -128,7 +141,7 @@
     const rz = track(ROT_Z, p) * damp;
 
     /* the device settles into place while the hero leaves */
-    const settle = ease(clamp(p / (HERO_OUT * 1.6)));
+    const settle = ease(clamp(p / SETTLED));
     const scale  = isSmall ? lerp(0.86, 1, settle) : lerp(0.9, 1, settle);
     const shiftY = isSmall
       ? lerp(46, -10, settle)                    // sits below the hero copy, then rises
@@ -181,6 +194,7 @@
   addEventListener('scroll', kick, { passive: true });
   // The sticky stage only resizes when its CSS viewport height or width changes.
   new ResizeObserver(() => { readLead(); kick(); }).observe(stage);
+  small.addEventListener('change', () => { layout(); kick(); });
   stage.addEventListener('pointermove', onPointer, { passive: true });
   stage.addEventListener('pointerleave', () => { target.mx = 0; target.my = 0; kick(); }, { passive: true });
 

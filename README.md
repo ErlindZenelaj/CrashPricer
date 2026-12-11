@@ -247,108 +247,45 @@ reference, so a missed asset fails loudly rather than shipping broken.
 
 ```
 index.template.html   the page — screens appear as <!--SCREEN name--> markers
-index.html            generated; do not hand-edit the screen markup
-tools/embed-screens.py  lifts artboards out of the design canvas
+index.html            generated; do not hand-edit
+tools/embed-screens.py  fills the screen markers and inlines the CSS
+tools/check-i18n.py   lists page copy with no Albanian entry
+tools/build-legal.py  generates the legal pages in both languages
+tools/og-card.html    the link-preview card, rendered to assets/og.jpg
 css/tokens.css        design tokens, all traced to the mockups
 css/base.css          reset, typography, buttons, shared primitives
 css/phone.css         the device shell and the 390x844 screen viewport
-css/site.css          navigation, the scroll experience, sections, responsive
+css/site.css          navigation, the scroll experience, sections, footer
+css/cinematic.css     the spotlight hero, the tour, the shop gallery, curtains
+css/legal.css         the legal, support and 404 pages
 js/experience.js      the scroll engine — progress → chapter, rotation, parallax
 js/site.js            nav, reveals, counters, magnetic buttons, FAQ
+js/cinematic.js       the hero, tour and shop gallery scroll stages
+js/i18n.js            the Albanian dictionary, applied at runtime
 assets/logo/          the CrashPricer mark and app icon
+404.html, robots.txt, sitemap.xml   served as-is from the site root
 ```
 
-## How it works
+## Link previews
 
-Four wide rows on hairlines rather than four cards in a line. Cards forced every
-step into the same 250px box, which left the components too small to read and
-two of them looking like empty grey placeholders. Rows give each step the width
-to show what it actually produces — the brand and city fields, the photo
-dropzone, the dark cost card, an offer row — each carried by its own shadow on
-the section ground rather than parked in a filled box.
-
-The only accent is a 2px spine down the number column that fills as the section
-passes: the app's progress bar turned on its side and kept quiet. The earlier
-version ran a saturated 7px bar the full width of the section, which shouted
-over the headline and read as generic template furniture.
-
-The spine drops away on mobile, where the rows stack and the numbers sit inline
-with their labels.
-
-## Sharing it
-
-`tools/build-artifact.py` flattens the site into one self-contained file at
-`dist/crashpricer.html` — every stylesheet, script and image inlined, and the
-document skeleton stripped because the artifact host supplies its own.
-
-```bash
-python3 tools/build-artifact.py
-```
-
-Two things that file has to get right. It cannot carry a `<meta charset>`,
-since it has no `<head>`, so the build emits **pure ASCII**: body text becomes
-numeric entities, which decode under any encoding, and the decorative
-characters in CSS and JS comments are folded down. Without that the em dashes,
-`±12%` and the Albanian place names arrive as mojibake. And the scripts stay at
-the end of the body — they are `defer`red on the real site, but inline scripts
-ignore `defer`, so their position is what guarantees the DOM exists.
-
-The build asserts the output is ASCII and reports any surviving local
-reference, so a missed asset fails loudly rather than shipping broken.
-
-## Structure
-
-```
-index.template.html   the page — screens appear as <!--SCREEN name--> markers
-index.html            generated; do not hand-edit the screen markup
-tools/embed-screens.py  lifts artboards out of the design canvas
-css/tokens.css        design tokens, all traced to the mockups
-css/base.css          reset, typography, buttons, shared primitives
-css/phone.css         the device shell and the 390x844 screen viewport
-css/site.css          navigation, the scroll experience, sections, responsive
-js/experience.js      the scroll engine — progress → chapter, rotation, parallax
-js/site.js            nav, reveals, counters, magnetic buttons, FAQ
-assets/logo/          the CrashPricer mark and app icon
-```
-
-## How it works
-
-That section is built out of the app's parts rather than described in prose.
-The four steps sit on the same 7px progress rail the scan flow draws across its
-own screens — it fills left to right as the section reveals, with a node at each
-step — and each card carries the component that step actually produces: the city
-field, the photo tray with its three ticks, the dark cost card, an offer row.
-The tokens are the mockups' own, so it reads as the product rather than as
-marketing furniture.
-
-The rail and its nodes drop away below 1180px, where two columns and two rows
-make a single left-to-right line meaningless.
+The page carries Open Graph and Twitter tags, so a link shared in WhatsApp,
+Viber, Facebook or X shows a card rather than a bare URL. The card is
+`assets/og.jpg` (1200 × 630), rendered from `tools/og-card.html`; the command
+to re-render it is in that file's opening comment. The tags use absolute
+`https://crashpricer.com/` URLs, because preview crawlers don't resolve
+relative ones.
 
 ## Below the fold
 
-The scroll story is the loud part of the page, so the sections under it are
-composed to carry the same energy rather than settling into card grids:
+After the driver walkthrough, the page runs:
 
-- **Guess the price** — the one place the page stops asserting and lets the
-  visitor try. A real case from the app (rear bumper, crack, medium) and a line
-  from €0 to €800 to put a number on; revealing drops the actual €195–€391 onto
-  the same line, leaving the visitor's handle where they left it. The gap
-  between the two is the argument, made without a sentence. It replaced a big
-  statement band, which said the same thing but was the sort of device that
-  could sit on any page.
-- **For repair shops** — the hero's floating fragments return, on a dark glass
-  variant, drifting against the scroll at their own depths. They sit over the
-  device's edge, never over its content.
-- **FAQ** — a two-column editorial spread with the heading sticky beside the
-  answers, instead of a centred column.
-- **Coverage** — the place names drift with the scroll rather than on a timer,
-  so the band is still when the reader is.
-
-`data-scrub` drives the scroll-linked pieces. One `requestAnimationFrame` loop
-in `js/site.js` gives every opted-in element `--s` — 0 as it enters the
-viewport, 1 as it leaves — and the CSS decides what to do with it. Only
-elements actually on screen are measured, and the loop stops when none are.
-Under `prefers-reduced-motion` it never starts and everything sits at rest.
+- **For repair shops** — three shop-app screens (coverage, offers, bookings)
+  on a dark stage, driven by the scroll timeline where the browser has one
+  and by `js/cinematic.js` where it doesn't. The tabs jump to each screen.
+- **Messages** — the chat screen beside a short example exchange.
+- **FAQ** — a two-column spread with the heading beside the answers.
+- **Final CTA** — store badges marked *Coming soon* until the store
+  listings exist.
 
 ## Design system
 

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://crashpricer.com/</loc></url>
+  <url><loc>https://crashpricer.com/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/privacy.html" />
+  </url>
+  <url><loc>https://crashpricer.com/sq/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/privacy.html" />
+  </url>
+  <url><loc>https://crashpricer.com/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/terms.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/terms.html" />
+  </url>
+  <url><loc>https://crashpricer.com/sq/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/terms.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/terms.html" />
+  </url>
+  <url><loc>https://crashpricer.com/support.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/support.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/support.html" />
+  </url>
+  <url><loc>https://crashpricer.com/sq/support.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/support.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/support.html" />
+  </url>
+  <url><loc>https://crashpricer.com/delete-account.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/delete-account.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/delete-account.html" />
+  </url>
+  <url><loc>https://crashpricer.com/sq/delete-account.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/delete-account.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/delete-account.html" />
+  </url>
+  <url><loc>https://crashpricer.com/company.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/company.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/company.html" />
+  </url>
+  <url><loc>https://crashpricer.com/sq/company.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crashpricer.com/company.html" />
+    <xhtml:link rel="alternate" hreflang="sq" href="https://crashpricer.com/sq/company.html" />
+  </url>
+</urlset>
