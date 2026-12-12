@@ -309,7 +309,6 @@ html { scroll-padding-top: 90px; }
 .showcase-tabs button { padding:12px 23px; border:1px solid #ffffff28; border-radius:30px; color:#c3cdd9; font-size:12px; cursor:pointer; transition:background .25s,color .25s; }
 .showcase-tabs button.is-active { background:#31d573; color:#0e1a2b; border-color:#31d573; }
 .showcase-stage { position:relative; height:680px; margin-top:40px; perspective:1400px; overflow:hidden; }
-.showcase-word { position:absolute; top:180px; left:50%; transform:translateX(-50%); font-size:clamp(80px,13vw,200px); font-weight:800; color:#1b2c3c; letter-spacing:-.08em; white-space:nowrap; }
 .showcase-phone { left:calc(50% - 135px); top:20px; transition:transform .85s cubic-bezier(.22,1,.36,1),opacity .85s,filter .85s; }
 /* pinned, the gallery is placed by the scroll every frame; easing on top
    of that would only make it trail the finger */
@@ -529,7 +528,6 @@ html { scroll-padding-top: 90px; }
 /* the shop side shares the hero's ground and light */
 .sec--charcoal { background:var(--charcoal); }
 .sec--charcoal::before { background:radial-gradient(46% 40% at 88% 96%, rgba(34,197,94,.09), transparent 72%); }
-.sec--charcoal .showcase-word { color:#141D27; }
 .spotlight--shop { left:-40vw; top:-30vw; }
 .app-showcase > :not(.spotlight) { position:relative; z-index:1; }
 .card,.stepr,.faq details { transition:transform .4s,box-shadow .4s; }
@@ -755,7 +753,6 @@ html { scroll-padding-top: 90px; }
 }
 @media (max-width:480px) {
  .showcase-stage { height:580px; margin-left:-20px; margin-right:-20px; }
- .showcase-word { font-size:85px; }
  .shop-scroll .showcase-heading h2 { font-size:36px; }
  .shop-scroll .app-showcase { min-height:760px; }
 }

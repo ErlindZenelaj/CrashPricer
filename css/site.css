@@ -964,10 +964,6 @@
 .final__h { font-size: var(--t-display); line-height: .94; letter-spacing: -0.055em; }
 .final__h span { display: block; }
 .final__h em { color: var(--green-bright); }
-.final__p {
-  max-width: 46ch; margin: 26px auto 0;
-  font-size: var(--t-lede); color: rgba(255,255,255,.62);
-}
 .final__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 38px; }
 .final .stores { justify-content: center; margin-top: 24px; }
 .final__phone {
