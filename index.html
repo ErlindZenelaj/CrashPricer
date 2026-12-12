@@ -1969,6 +1969,7 @@ transition:transform 1s var(--fly, cubic-bezier(.16,1,.3,1)) var(--d, 0s), opaci
 #messages::after, #faq::after, #get::after { content:""; display:block; height:var(--scene-height); }
 #messages > .wrap, #faq > .wrap { min-height:calc(var(--scene-height) - 2 * var(--sec-y)); align-content:center; }
 #faq::after { height:calc(1.6 * var(--scene-height)); }
+#messages::after { height:calc(1.6 * var(--scene-height)); }
 #get { overflow:clip; }
 .curtain-edge { display:block; position:absolute; z-index:80; left:0; right:0; bottom:0; height:2px; pointer-events:none; opacity:0; transition:opacity .3s;
 background:linear-gradient(90deg,transparent,#22C55E 15%,#4ADE80 50%,#22C55E 85%,transparent); box-shadow:0 0 22px 3px rgba(34,197,94,.45); }

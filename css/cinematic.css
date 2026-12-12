@@ -702,6 +702,10 @@ html { scroll-padding-top: 90px; }
     it at once and it was never on screen whole. */
  #messages > .wrap, #faq > .wrap { min-height:calc(var(--scene-height) - 2 * var(--sec-y)); align-content:center; }
  #faq::after { height:calc(1.6 * var(--scene-height)); }
+ /* Messages the same: without the beat it started to lift away the moment
+    the shop curtain cleared it, so its heading was never on screen whole
+    and its entrance played into a section already leaving. */
+ #messages::after { height:calc(1.6 * var(--scene-height)); }
  /* clip, not hidden: hidden makes a scroll container and sticky stops */
  #get { overflow:clip; }
 
