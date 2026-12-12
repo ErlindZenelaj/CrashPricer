@@ -120,8 +120,14 @@ up to the editor's preview pane.
 ## English and Albanian
 
 The page ships in English and Albanian, switched from the EN / SQ control in the
-nav (in the menu on small screens). The choice is remembered in `localStorage`,
-and a first-time visitor whose browser is set to Albanian gets Albanian.
+nav (in the menu on small screens). **Albanian is the default**: everyone gets
+it unless they have tapped EN, which is remembered in `localStorage`
+(`crashpricer-lang-choice`). Only a tap is stored; the older
+`crashpricer-lang` key was written on every visit, so it is dropped unread.
+A small script at the top of the page sets `lang="sq"` and hides the body until
+the translation has run, so the English markup never flashes first (it shows
+anyway after two seconds if the script never arrives). In Albanian, footer links
+to the legal pages point at their `sq/` versions.
 
 `js/i18n.js` holds the dictionary and applies Albanian over the English markup
 at runtime, matching text nodes on their English content. That means there are

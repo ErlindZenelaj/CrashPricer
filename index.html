@@ -2,16 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Albanian is the default, applied by js/i18n.js over the English markup.
+     Until it has run, the page is hidden so nobody sees the English flash
+     first; the timeout shows it regardless if that script never arrives. -->
+<script>(function(){var c;try{c=localStorage.getItem('crashpricer-lang-choice')}catch(e){}if(c!=='en'){var d=document.documentElement;d.lang='sq';d.className+=' i18n-wait';setTimeout(function(){d.classList.remove('i18n-wait')},2000)}})();</script>
+<style>.i18n-wait body{visibility:hidden}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>CrashPricer — Scan the damage. Know the price.</title>
-<meta name="description" content="Get an AI estimate from damage photos or request offers without AI. Compare repair shops, book a repair, and message your shop in CrashPricer." />
+<title>CrashPricer | Car repair estimates and offers</title>
+<meta name="description" content="Get an AI repair estimate from your photos or request offers directly from nearby repair shops. Compare offers, book a repair and message your shop in CrashPricer." />
 <meta name="theme-color" content="#0B1016" />
 <link rel="canonical" href="https://crashpricer.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="CrashPricer" />
 <meta property="og:url" content="https://crashpricer.com/" />
-<meta property="og:title" content="CrashPricer — Scan the damage. Know the price." />
-<meta property="og:description" content="Get an AI repair estimate from your damage photos, or request offers from nearby repair shops. Coming soon to iPhone and Android." />
+<meta property="og:title" content="CrashPricer | Car repair estimates and offers" />
+<meta property="og:description" content="Get an AI repair estimate from your photos or request offers directly from nearby repair shops. Coming soon to iPhone and Android." />
 <meta property="og:image" content="https://crashpricer.com/assets/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -1265,10 +1270,6 @@ padding-bottom: 0;
 .final__h { font-size: var(--t-display); line-height: .94; letter-spacing: -0.055em; }
 .final__h span { display: block; }
 .final__h em { color: var(--green-bright); }
-.final__p {
-max-width: 46ch; margin: 26px auto 0;
-font-size: var(--t-lede); color: rgba(255,255,255,.62);
-}
 .final__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 38px; }
 .final .stores { justify-content: center; margin-top: 24px; }
 .final__phone {
@@ -1627,7 +1628,6 @@ clip-path:inset(max(0px, calc(((100% - var(--ch)) / 2 + 36px) * (1 - var(--x))))
 .showcase-tabs button { padding:12px 23px; border:1px solid #ffffff28; border-radius:30px; color:#c3cdd9; font-size:12px; cursor:pointer; transition:background .25s,color .25s; }
 .showcase-tabs button.is-active { background:#31d573; color:#0e1a2b; border-color:#31d573; }
 .showcase-stage { position:relative; height:680px; margin-top:40px; perspective:1400px; overflow:hidden; }
-.showcase-word { position:absolute; top:180px; left:50%; transform:translateX(-50%); font-size:clamp(80px,13vw,200px); font-weight:800; color:#1b2c3c; letter-spacing:-.08em; white-space:nowrap; }
 .showcase-phone { left:calc(50% - 135px); top:20px; transition:transform .85s cubic-bezier(.22,1,.36,1),opacity .85s,filter .85s; }
 @media (prefers-reduced-motion:no-preference) { .shop-scroll .showcase-phone { transition:none; } }
 .shop-scroll { --spread:280px; }
@@ -1830,7 +1830,6 @@ clip-path:inset(max(0px, calc(((100% - var(--ch)) / 2 + 36px) * (1 - var(--x))))
 .showcase-caption { text-align:center; color:#bfcdcf; font-size:13px; }
 .sec--charcoal { background:var(--charcoal); }
 .sec--charcoal::before { background:radial-gradient(46% 40% at 88% 96%, rgba(34,197,94,.09), transparent 72%); }
-.sec--charcoal .showcase-word { color:#141D27; }
 .spotlight--shop { left:-40vw; top:-30vw; }
 .app-showcase > :not(.spotlight) { position:relative; z-index:1; }
 .card,.stepr,.faq details { transition:transform .4s,box-shadow .4s; }
@@ -2011,7 +2010,6 @@ background:linear-gradient(90deg,transparent,#22C55E 15%,#4ADE80 50%,#22C55E 85%
 }
 @media (max-width:480px) {
 .showcase-stage { height:580px; margin-left:-20px; margin-right:-20px; }
-.showcase-word { font-size:85px; }
 .shop-scroll .showcase-heading h2 { font-size:36px; }
 .shop-scroll .app-showcase { min-height:760px; }
 }
@@ -2144,9 +2142,9 @@ to { translate:0 var(--hero-lift-distance); }
   <span class="spotlight" aria-hidden="true"></span>
   <div class="spot-hero__inner wrap">
     <div class="spot-hero__copy">
-      <p class="spot-hero__eyebrow"><span aria-hidden="true"></span>THE REPAIR APP</p>
-      <h1 id="hero-title" class="spot-hero__title"><span class="spot-hero__l1">Scan the damage.</span> <span class="spot-hero__l2">Know the <em>price.</em></span></h1>
-      <p class="spot-hero__sub">Get an AI repair estimate from your damage photos, or request offers from nearby repair shops without AI.</p>
+      <p class="spot-hero__eyebrow"><span aria-hidden="true"></span>CAR REPAIRS</p>
+      <h1 id="hero-title" class="spot-hero__title"><span class="spot-hero__l1">Car damage?</span> <span class="spot-hero__l2">Get an <em>estimate.</em></span></h1>
+      <p class="spot-hero__sub">Add photos for an AI repair estimate or request offers directly from nearby repair shops.</p>
       <div class="spot-hero__cta">
         <a class="btn btn--green btn--lg magnetic" href="#get">
           <span>Coming soon</span>
@@ -2175,7 +2173,7 @@ to { translate:0 var(--hero-lift-distance); }
       <span class="rig__floor"></span>
     </div>
   </div>
-  <a class="spot-hero__next" href="#tour">Scroll to see it work <span aria-hidden="true">↓</span></a>
+  <a class="spot-hero__next" href="#tour">Preview the app <span aria-hidden="true">↓</span></a>
  </div>
   <span class="curtain-edge" aria-hidden="true"></span>
 </section>
@@ -2210,16 +2208,16 @@ to { translate:0 var(--hero-lift-distance); }
 
     <div class="expand__panel">
       <div class="expand__head">
-        <p class="kicker">YOUR PHOTOS. A CLEARER PICTURE.</p>
-        <h2 id="tour-title">From photos to a clearer price.</h2>
+        <p class="kicker">THE ESTIMATE</p>
+        <h2 id="tour-title">From photos to a repair estimate</h2>
       </div>
       <ol class="expand__phones">
         <li class="expand__side">
-          <div class="capture-device"><img src="assets/app/web/photos.jpg" srcset="assets/app/web/photos-480.jpg 480w, assets/app/web/photos.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Damage photos step with three photos added" width="780" height="1691" decoding="async" /></div>
+          <div class="capture-device"><img src="assets/app/web/photos.jpg" srcset="assets/app/web/photos-480.jpg 480w, assets/app/web/photos.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Three photos of the damage added" width="780" height="1691" decoding="async" /></div>
           <p><b>01</b> Scan</p>
         </li>
         <li class="expand__main">
-          <div class="capture-device"><img src="assets/app/web/estimate.jpg" srcset="assets/app/web/estimate-480.jpg 480w, assets/app/web/estimate.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Estimate ready: repair cost €100 to €210 for a rear bumper" width="780" height="1691" decoding="async" /></div>
+          <div class="capture-device"><img src="assets/app/web/estimate.jpg" srcset="assets/app/web/estimate-480.jpg 480w, assets/app/web/estimate.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Rear bumper repair estimate of €100 to €210" width="780" height="1691" decoding="async" /></div>
           <p><b>02</b> Estimate</p>
         </li>
         <li class="expand__side">
@@ -2241,9 +2239,9 @@ to { translate:0 var(--hero-lift-distance); }
   <div class="stage" id="stage">
 
     <div class="hero" id="hero">
-      <p class="eyebrow">THE DRIVER'S SIDE</p>
-      <h2 class="hero__title">Point. Scan.<br /><span class="line--accent">Breathe.</span></h2>
-      <p class="hero__sub">A clearer repair estimate, from a few photos.</p>
+      <p class="eyebrow">FOR DRIVERS</p>
+      <h2 class="hero__title">Check repair<br /><span class="line--accent">costs</span></h2>
+      <p class="hero__sub">Add your car details and a few photos to get an estimate.</p>
     </div>
 
     <!-- The device — one instance, five real screens -->
@@ -2279,23 +2277,23 @@ to { translate:0 var(--hero-lift-distance); }
         </div>
 
         <div class="orb" data-ch="1" style="--x:-42%;--y:-26%;--z:120px">
-          <p class="orb__k">Guided flow</p><p class="orb__v">Step 1 of 4 · Vehicle</p>
+          <p class="orb__k">Vehicle details</p><p class="orb__v">Step 1 of 4 · Vehicle</p>
         </div>
         <div class="orb" data-ch="1" style="--x:34%;--y:22%;--z:80px">
           <p class="orb__k">City</p><p class="orb__v">Prishtinë</p>
         </div>
         <div class="orb" data-ch="1" style="--x:36%;--y:-30%;--z:60px">
-          <p class="orb__v">Priced against local rates</p>
+          <p class="orb__v">Based on local rates</p>
         </div>
 
         <div class="orb" data-ch="2" style="--x:-42%;--y:-26%;--z:120px">
-          <p class="orb__k">Guided capture</p><p class="orb__v">Step 2 of 4 · Photos</p>
+          <p class="orb__k">Damage photos</p><p class="orb__v">Step 2 of 4 · Photos</p>
         </div>
         <div class="orb" data-ch="2" style="--x:34%;--y:22%;--z:80px">
-          <p class="orb__k">Photos added</p><p class="orb__v orb__v--green">3 of 3 added · All set</p>
+          <p class="orb__k">Photos added</p><p class="orb__v orb__v--green">3 photos</p>
         </div>
         <div class="orb" data-ch="2" style="--x:36%;--y:-30%;--z:60px">
-          <p class="orb__v">Camera or library</p>
+          <p class="orb__v">Camera or photo library</p>
         </div>
 
         <div class="orb" data-ch="3" style="--x:-44%;--y:-14%;--z:140px">
@@ -2303,7 +2301,7 @@ to { translate:0 var(--hero-lift-distance); }
           <p class="orb__big"><span class="cur cur--pre">€</span><span data-odo="100">100</span> – <span class="cur cur--pre">€</span><span data-odo="210">210</span><span class="cur cur--post">&nbsp;€</span></p>
         </div>
         <div class="orb" data-ch="3" style="--x:34%;--y:24%;--z:80px">
-          <p class="orb__k">Evidence</p><p class="orb__v orb__v--green">AI-supported</p>
+          <p class="orb__k">Estimate method</p><p class="orb__v orb__v--green">AI-assisted</p>
         </div>
         <div class="orb" data-ch="3" style="--x:36%;--y:-30%;--z:105px">
           <p class="orb__v">Repair and painting</p>
@@ -2325,26 +2323,26 @@ to { translate:0 var(--hero-lift-distance); }
     <div class="steps" id="steps">
       <article class="step" data-ch="1">
         <p class="step__n">01 — Vehicle</p>
-        <h2 class="step__h">Start with the car.</h2>
-        <p class="step__p">Your car. Your city. A more relevant estimate.</p>
+        <h2 class="step__h">Add your car</h2>
+        <p class="step__p">Add the make, model, year and city so the estimate reflects local repair rates.</p>
 
       </article>
       <article class="step" data-ch="2">
         <p class="step__n">02 — Photos</p>
-        <h2 class="step__h">Add damage photos.</h2>
+        <h2 class="step__h">Add damage photos</h2>
         <p class="step__p">Add at least 2 clear photos of the damage. We recommend 3.</p>
 
       </article>
       <article class="step" data-ch="3">
         <p class="step__n">03 — Estimate</p>
-        <h2 class="step__h">A real number, before you go.</h2>
-        <p class="step__p">See what the estimate covers and when a shop needs to inspect the car.</p>
+        <h2 class="step__h">Review the estimate</h2>
+        <p class="step__p">Check the price range, what it covers and whether a shop needs to inspect the car.</p>
 
       </article>
       <article class="step" data-ch="4">
         <p class="step__n">04 — Offers</p>
-        <h2 class="step__h">Shops come to you.</h2>
-        <p class="step__p">Request offers, compare prices and repair times, then choose a shop.</p>
+        <h2 class="step__h">Compare offers</h2>
+        <p class="step__p">Request offers from nearby shops. Compare prices and repair times before you book.</p>
 
       </article>
     </div>
@@ -2365,15 +2363,14 @@ to { translate:0 var(--hero-lift-distance); }
 <section class="sec sec--ink sec--charcoal shop-scroll" id="shops" data-dark data-curtain>
   <div class="app-showcase wrap">
     <span class="spotlight spotlight--shop" aria-hidden="true"></span>
-    <div class="showcase-heading"><div><p class="kicker kicker--light">TWO SIDES. ONE SMOOTHER REPAIR.</p><h2>Good for your car.<br /><em>Great for your shop.</em></h2></div><div class="showcase-aside"><p>Find nearby work. Quote it. Book it.</p><a class="btn btn--green btn--sm" href="#get"><span>Coming soon</span><svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9m0 0-3.5-3.5M12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>
+    <div class="showcase-heading"><div><p class="kicker kicker--light">FOR REPAIR SHOPS</p><h2>Find repair jobs<br /><em>near you</em></h2></div><div class="showcase-aside"><p>Send a price and repair dates. When a driver accepts your offer, manage the booking in CrashPricer.</p><a class="btn btn--green btn--sm" href="#get"><span>Coming soon</span><svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9m0 0-3.5-3.5M12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>
     <div class="showcase-tabs" role="group" aria-label="Repair shop app screens"><button type="button" class="is-active" data-showcase="0" aria-pressed="true">01 / Coverage</button><button type="button" data-showcase="1" aria-pressed="false">02 / Offers</button><button type="button" data-showcase="2" aria-pressed="false">03 / Bookings</button></div>
     <div class="showcase-stage">
-      <div class="showcase-word" aria-hidden="true">CONNECTED.</div>
       <div class="capture-device showcase-phone" data-device="0"><img loading="lazy" src="assets/app/web/coverage.jpg" srcset="assets/app/web/coverage-480.jpg 480w, assets/app/web/coverage.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Repair shop coverage area with a selectable radius" width="780" height="1691" decoding="async" /></div>
       <div class="capture-device showcase-phone" data-device="1"><img loading="lazy" src="assets/app/web/shop-offers.jpg" srcset="assets/app/web/shop-offers-480.jpg 480w, assets/app/web/shop-offers.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Repair shop offer tracking" width="780" height="1691" decoding="async" /></div>
       <div class="capture-device showcase-phone" data-device="2"><img loading="lazy" src="assets/app/web/shop-booking.jpg" srcset="assets/app/web/shop-booking-480.jpg 480w, assets/app/web/shop-booking.jpg 780w" sizes="(max-width: 860px) 260px, 390px" fetchpriority="low" alt="Accepted repair booking and scheduled dates" width="780" height="1691" decoding="async" /></div>
     </div>
-    <p class="showcase-caption" aria-live="polite">Choose your coverage area to find nearby repair requests.</p>
+    <p class="showcase-caption" aria-live="polite">Set your service area to see nearby repair requests.</p>
   </div>
   <span class="curtain-edge" aria-hidden="true"></span>
 </section>
@@ -2383,7 +2380,7 @@ to { translate:0 var(--hero-lift-distance); }
     <div class="messaging__copy">
       <p class="kicker">In-app messaging</p>
       <h2 class="sech" id="messages-title">Message your repair shop</h2>
-      <p>Once you accept an offer, chat with the shop in CrashPricer. Confirm drop-off, ask about the repair, and arrange pickup in the same conversation.</p>
+      <p>After you accept an offer, you can message the shop in CrashPricer. Agree on drop-off and pickup times or ask how the repair is going.</p>
     </div>
     <div class="message-story">
       <div class="message-story__portal">
@@ -2411,23 +2408,22 @@ to { translate:0 var(--hero-lift-distance); }
 <section class="sec" id="faq" data-curtain>
   <div class="wrap faqgrid">
     <header class="faqgrid__head reveal">
-      <p class="kicker">FAQ</p>
-      <h2 class="sech">Questions,<br />answered.</h2>
+      <h2 class="sech">Frequently asked<br />questions</h2>
 
     </header>
     <div class="faq">
       <details class="qa reveal">
-        <summary>What exactly does CrashPricer estimate?<span class="qa__x" aria-hidden="true"></span></summary>
-        <p>CrashPricer uses your photos and vehicle details to estimate visible bodywork repairs. Parts that may need replacing require a separate quote from a repair shop.</p>
+        <summary>What does CrashPricer estimate?<span class="qa__x" aria-hidden="true"></span></summary>
+        <p>CrashPricer uses your photos and car details to estimate the cost of repairing visible body damage. Ask a repair shop for a separate quote if a part may need replacing.</p>
       </details>
 
       <details class="qa reveal">
         <summary>Is the estimate a final price?<span class="qa__x" aria-hidden="true"></span></summary>
-        <p>No. The estimate shows a price range and the evidence behind it. Clearer photos or an inspection may change the range. The repair shop confirms the final price.</p>
+        <p>The repair shop confirms the final price. The app shows a price range, which may change if you add clearer photos or the shop inspects the car.</p>
       </details>
       <details class="qa reveal">
-        <summary>How do repair shops see my request?<span class="qa__x" aria-hidden="true"></span></summary>
-        <p>Nearby repair shops can send you offers after you publish a request. You choose which details to share, such as photos, notes, or an AI estimate. Your name and phone number stay private until you accept an offer.</p>
+        <summary>What can repair shops see when I send a request?<span class="qa__x" aria-hidden="true"></span></summary>
+        <p>Nearby shops see the details you choose to share, such as photos, notes or an AI estimate. Your name and phone number stay private until you accept an offer.</p>
       </details>
 
 
@@ -2440,8 +2436,7 @@ to { translate:0 var(--hero-lift-distance); }
 <section class="sec sec--final" id="get" data-dark>
   <div class="finalbg" aria-hidden="true"><span class="spotlight spotlight--final"></span><span class="grid grid--dark"></span></div>
   <div class="wrap final">
-    <h2 class="final__h reveal"><span>Your repair</span><span data-i18n="final-2">starts with a <em>scan</em>.</span></h2>
-    <p class="final__p reveal">CrashPricer is coming soon to the App Store and Google Play. Downloads are not available yet.</p>
+    <h2 class="final__h reveal"><span>CrashPricer</span><span data-i18n="final-2">is coming <em>soon</em></span></h2>
     <div class="stores stores--light stores--hero final__cta reveal">
       <div class="store">
         <svg class="store__ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
@@ -2490,7 +2485,7 @@ to { translate:0 var(--hero-lift-distance); }
         </span>
         <span class="brand__word">CrashPricer</span>
       </a>
-      <p class="foot__tag">Point. Scan. Get the price.</p>
+      <p class="foot__tag">Repair estimates and offers from local shops.</p>
     </div>
     <nav class="foot__cols" aria-label="Footer">
       <div><p class="foot__k">Product</p><a href="#experience">For drivers</a><a href="#shops">For repair shops</a><a href="#messages">Messages</a></div>
