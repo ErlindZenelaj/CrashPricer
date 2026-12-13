@@ -48,7 +48,7 @@ CITY = "Prishtinë, Kosovo"
 # backend's Cors:AllowedOrigins or the browser will refuse the request. Left on
 # localhost so a wrong production value cannot ship silently; the build says so
 # on every run.
-API_BASE_URL = "https://api-crashpricer-prod-chbebygmezgbhzbp.austriaeast-01.azurewebsites.net"
+API_BASE_URL = "https://api.crashpricer.com"
 BACKUP_RETENTION_DAYS = 30
 
 # ── the brand mark, same geometry as the landing page ────────────────────────

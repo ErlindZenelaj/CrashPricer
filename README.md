@@ -225,7 +225,7 @@ add the legal name, registration number and registered address to
 `tools/build-legal.py` when they are available, then regenerate the pages.
 
 The account-deletion page explains that deleted data may remain in encrypted
-backups for up to 30 days after deletion. Keep the Azure backup-retention
+backups for up to 30 days after deletion. Keep the off-site backup-retention
 setting aligned with this published period.
 
 ## Sharing it
