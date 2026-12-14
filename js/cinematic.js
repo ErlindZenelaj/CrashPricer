@@ -322,18 +322,19 @@
        is held at the top of the screen when the cut happens */
     let cardY = cardPhone.offsetHeight / 2;
     for (let el = cardPhone; el && el !== cardStage; el = el.offsetParent) cardY += el.offsetTop;
+    const vh = innerWidth <= 960 ? cardStage.offsetHeight : innerHeight;
     cut = {
       pinned,
       height: pin.offsetHeight,
       cx, cy,                                   // the phone's centre, in its frame
       tx: cardStage.offsetWidth / 2, ty: cardY, // where the card's phone will be
       k: cardPhone.offsetWidth / heroPhone.offsetWidth,
-      native: timeline && innerWidth <= 960,
+      // A short desktop window can be smaller than the pin's minimum height.
+      native: timeline && (innerWidth <= 960 || pin.offsetHeight === vh),
     };
     if (cut.native) {
       /* Measure once; CSS handles the moving phone on the scroll timeline,
          including the compensation while its parent lifts away. */
-      const vh = cardStage.offsetHeight;
       const top = hero.getBoundingClientRect().top + scrollY;
       const pinTop = Math.min(0, vh - cut.height);
       put(rig, 'transform', null);
@@ -370,7 +371,7 @@
     setFlag(hero, 'is-travelling', moving);
     if (moving) restScan();     // the cut lands on the estimate, as the card shows it
     setFlag(hero, 'is-cleared', hp > 0.56);     // copy fully faded: out of reach too
-    if (cut.native) return;                    // no JS counter-scroll on mobile
+    if (cut.native) return;                    // the browser handles counter-scroll
     const e = ease(hp);
     const y = boxTop + cut.cy;                  // where the phone is now, untouched
     put(rig, 'transform', moving
@@ -385,7 +386,9 @@
     travelling.addEventListener('change', measureCut);
     addEventListener('load', measureCut);
     if (document.fonts) document.fonts.ready.then(measureCut);
-    new ResizeObserver(measureCut).observe(hero.querySelector('.spot-hero__inner'));
+    const cutResize = new ResizeObserver(measureCut);
+    cutResize.observe(hero.querySelector('.spot-hero__inner'));
+    cutResize.observe(pin);
   }
 
   /* The hero rig turns a few degrees toward the pointer — the
