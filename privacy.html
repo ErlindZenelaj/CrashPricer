@@ -54,17 +54,17 @@
       <p class="doc__eyebrow">Privacy</p>
       <h1 class="doc__title">Privacy &amp; permissions</h1>
       <p class="doc__lede">How CrashPricer handles your data, device permissions, marketplace sharing, and in-app notifications.</p>
-      <p class="doc__stamp">Last updated: September 10, 2026</p>
+      <p class="doc__stamp">Last updated: December 14, 2026</p>
     </header>
     <div class="doc__note doc__note--calm"><p>Local cases stay on this device unless you explicitly import or publish them. Images are uploaded only when you choose AI analysis, marketplace or repair-handover sharing, a report attachment, or a repair-shop logo.</p></div>
     <div class="doc__card">
       <section class="doc__sec">
         <h2>1. Controller and contact</h2>
-        <p>CrashPricer is the data controller for the processing described in this notice: it determines why and how information is used in the mobile app, accounts, repair marketplace, and related analysis services. For privacy questions or requests, contact support@crashpricer.com.</p>
+        <p>Erlind Zenelaj, the operator of CrashPricer, is the data controller. The operator decides why and how personal data is used in the app, user accounts, the repair marketplace and related analysis services. For privacy questions or requests, contact support@crashpricer.com.</p>
       </section>
       <section class="doc__sec">
         <h2>2. Account data</h2>
-        <p>To create an account we collect your email address, a securely hashed password, your name, your role (customer or repair shop), and optionally your phone number and profile location. We verify your email by sending a six-digit code that you type into the app, and we process password-reset and security emails; the password-reset email carries a link. Authentication tokens are stored in the device keychain or keystore when secure storage is available, and server-side refresh-token records are stored as hashes. Repair-shop accounts also provide a business profile (business name, NUI, address, city, phone, description, specialties, and an optional logo) that is shown to customers.</p>
+        <p>To create an account we collect your email address, a securely hashed password, your name, your role (customer or repair shop), and optionally your phone number and profile location. We verify your email by sending a six-digit code that you type into the app, and we process password-reset and security emails; the password-reset email carries a link. Authentication tokens are stored in the device keychain or keystore when secure storage is available, and server-side refresh-token records are stored as hashes. Repair-shop accounts also provide a business profile (business name, NUI, address, city, phone, description, specialties, and an optional logo) that is shown to customers. When you agree to the Terms of Service, we record the version, language and time of acceptance for your account.</p>
       </section>
       <section class="doc__sec">
         <h2>3. Cases, photos, and where they are stored</h2>
@@ -76,7 +76,9 @@
       </section>
       <section class="doc__sec">
         <h2>5. Data sent for estimates and AI analysis</h2>
-        <p>To provide an estimate, the backend receives vehicle make, model, year, city, country, and damage selections. Before your first photo analysis under the current disclosure, you are asked whether selected photos, the app language, and limited vehicle context may be securely sent to OpenAI for visible-damage analysis. Your choice is saved on this device so the same notice does not interrupt every analysis. You can reset that choice from this Privacy screen; after resetting it, the app asks again before another photo upload. If you decline, the photos are not uploaded. If AI vision is unavailable, the backend can use a metadata-only fallback. Analysis input files and results are retained only for the configured job period needed for processing, status retrieval, security, and cleanup. Do not include unnecessary people, documents, plates, addresses, or other sensitive information in photos.</p>
+        <p>For an estimate, CrashPricer receives vehicle details, including the make, model, year, fuel type, city and country, the damage you enter and any AI analysis results available. You can enter damage manually without uploading photos for AI analysis. If you allow AI photo analysis, we upload your selected photos to CrashPricer and may send them to OpenAI with the app language and vehicle make, model and year. We save your permission for this account on this device. You can reset it here to be asked before a new AI upload. Resetting it does not delete photos already sent or stop processing already under way.
+
+CrashPricer stores uploaded photos while a job is queued, running or being retried. We try to delete the files when the job succeeds or fails with no further retries. If deletion fails, our scheduled cleanup retries it. The job record and its result can remain until scheduled cleanup after the server’s job retention period. Reports you save or publish follow the retention rules for those reports. OpenAI’s API data controls apply separately to data it receives. Avoid including faces, documents, number plates, addresses or other personal information in photos.</p>
       </section>
       <section class="doc__sec">
         <h2>6. Analytics, feedback, and diagnostics</h2>
@@ -84,7 +86,9 @@
       </section>
       <section class="doc__sec">
         <h2>7. Device permissions and external maps</h2>
-        <p>Camera access is requested when you choose to take a damage photo. Photo-library access is requested when you choose an existing damage photo or a repair-shop logo. Granting access does not upload your whole library; only images you select or capture are processed for the feature you chose. Location is requested only for nearby-shop features. Coordinates are used to rank results and may be sent to a map or business-search provider when needed. Directions open in an external maps service governed by that provider’s terms. You can deny or revoke camera, photo, and location permissions in device settings.</p>
+        <p>You can manage camera, photo-library and location permissions in device settings. We process the images you choose or capture for the feature you use. Browsing the repair-shop directory and entering damage manually do not require CrashPricer to access your device location. If you manage a repair shop and choose to use your current location in the pin editor, we ask for permission and use your location to centre the map. You can position the pin manually. Address searches send your search text and rounded map coordinates to our server. The search text and, depending on the provider, coordinates may be sent to a map or address-search service. Your device’s address lookup may also be used.
+
+When you save the shop location, we store the selected pin coordinates, address details and any entrance notes. These details can be seen by signed-in users who view the shop profile. Revoking device location permission does not remove a shop location you already saved. Opening directions passes the destination to a separate maps service, which handles location according to its own settings and privacy terms.</p>
       </section>
       <section class="doc__sec">
         <h2>8. Purposes and legal bases</h2>
@@ -96,11 +100,11 @@
       </section>
       <section class="doc__sec">
         <h2>10. Retention and deletion</h2>
-        <p>Local cases and photos remain until you delete them or remove the app data. Deleting a case in My cases deletes only that device’s local copy; it does not erase a case, import, photo, request, or offer already sent to the server. You can cancel an open marketplace request. Choosing Delete account in Settings permanently removes or anonymises the account, sessions, identity links, server-side cases and photos, requests, offers and public contact details, in-app notifications, account-linked analytics, and locally saved cases and photos. Accepted offers are removed as part of the related request; if a repair shop deletes its account, a request pointing to its accepted offer is cancelled. Limited moderation audit records, such as action type, reason, timestamps, and pseudonymous identifiers, may be retained after account deletion where necessary to protect users, prevent repeated abuse, document enforcement, resolve appeals, or meet legal obligations. Deleted data may also remain in encrypted backups for up to 30 days after deletion, until those backups expire. Removed content itself is not retained in the moderation audit trail.</p>
+        <p>Local cases and photos remain until you delete them or remove the app data. Deleting a case in My cases deletes only that device’s local copy; it does not erase a case, import, photo, request, or offer already sent to the server. You can cancel an open marketplace request. Choosing Delete account in Settings permanently removes or anonymises the account, sessions, identity links, server-side cases and photos, requests, offers and public contact details, in-app notifications, account-linked analytics, and locally saved cases and photos. Chats are removed from both participants’ accounts. Account deletion does not remove copies already received outside CrashPricer. If a repair shop deletes its account, any request linked to its accepted offer is cancelled. Limited moderation audit records, such as action type, reason, timestamps, and pseudonymous identifiers, may be retained after account deletion where necessary to protect users, prevent repeated abuse, document enforcement, resolve appeals, or meet legal obligations. Deleted data may remain in backups until those backups expire. Removed content itself is not retained in the moderation audit trail.</p>
       </section>
       <section class="doc__sec">
         <h2>11. Security and children</h2>
-        <p>We protect data with measures such as password hashing, token-based sessions, private photo storage, and encrypted transport, but no storage or transmission method is completely secure. The app is not directed to children, and we do not knowingly collect children’s personal data. A parent or guardian should contact us if a child submitted personal information.</p>
+        <p>We protect data with measures such as password hashing, token-based sessions, private photo storage, and encrypted transport, but no storage or transmission method is completely secure. CrashPricer accounts are for people aged 18 or older. We ask for an age confirmation without collecting a date of birth. If you believe someone under 18 has created an account or shared personal data, contact us using the address in section 1 so we can investigate.</p>
       </section>
       <section class="doc__sec">
         <h2>12. Your rights and request process</h2>

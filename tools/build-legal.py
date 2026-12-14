@@ -49,7 +49,6 @@ CITY = "Prishtinë, Kosovo"
 # localhost so a wrong production value cannot ship silently; the build says so
 # on every run.
 API_BASE_URL = "https://api.crashpricer.com"
-BACKUP_RETENTION_DAYS = 30
 
 # ── the brand mark, same geometry as the landing page ────────────────────────
 MARK = """<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
@@ -111,7 +110,7 @@ let js = src
   .replace(/^type [\s\S]*?^};$/gm, '')
   .replace(/:\s*Record<[^>]*>/g, '')
   .replace(/^export /gm, '');
-js += '\nreturn JSON.stringify({ SUPPORT_EMAIL, helpCopy, legalCopy });';
+js += '\nreturn JSON.stringify({ SUPPORT_EMAIL, OPERATOR_NAME, helpCopy, legalCopy });';
 process.stdout.write(new Function(js)());
 """
     with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False) as fh:
@@ -266,7 +265,7 @@ DELETION = {
         "what_h": "What is deleted",
         "what_p": "The account itself, sessions and sign-in links, cases and photos stored on the server, marketplace requests and offers, in-app notifications, and analytics tied to the account. Accepted offers are removed together with the request they belong to. Cases and photos held only on your phone are removed with the app's data.",
         "kept_h": "What is kept, and why",
-        "kept_p": f"Limited moderation records — the type of action, its reason, timestamps and pseudonymous identifiers — may be kept after deletion where that is necessary to protect other users and prevent repeat abuse, and records we are required by law to retain. These do not identify you publicly. Deleted data may also remain in encrypted backups for up to {BACKUP_RETENTION_DAYS} days after deletion, until those backups expire.",
+        "kept_p": f"Limited moderation records — the type of action, its reason, timestamps and pseudonymous identifiers — may be kept after deletion where that is necessary to protect other users and prevent repeat abuse, and records we are required by law to retain. These do not identify you publicly. Deleted data may remain in backups until those backups expire.",
         "timing_h": "How long it takes",
         "timing_p": "Deletion from inside the app is immediate. An emailed request is answered within 30 days of us verifying it, and usually much sooner.",
     },
@@ -288,7 +287,7 @@ DELETION = {
         "what_h": "Çfarë fshihet",
         "what_p": "Vetë llogaria, sesionet dhe lidhjet e hyrjes, rastet dhe fotot e ruajtura në server, kërkesat dhe ofertat e tregut, njoftimet në aplikacion dhe analitika e lidhur me llogarinë. Ofertat e pranuara hiqen bashkë me kërkesën së cilës i përkasin. Rastet dhe fotot që ruhen vetëm në telefonin tënd hiqen me të dhënat e aplikacionit.",
         "kept_h": "Çfarë ruhet dhe pse",
-        "kept_p": f"Të dhëna të kufizuara moderimi — lloji i veprimit, arsyeja, koha dhe identifikues pseudonimë — mund të ruhen pas fshirjes kur kjo është e nevojshme për të mbrojtur përdoruesit e tjerë dhe për të parandaluar abuzimin e përsëritur, si dhe të dhënat që jemi të detyruar me ligj t'i ruajmë. Këto nuk të identifikojnë publikisht. Të dhënat e fshira mund të mbeten edhe në kopjet rezervë të enkriptuara deri në {BACKUP_RETENTION_DAYS} ditë pas fshirjes, derisa ato të skadojnë.",
+        "kept_p": f"Të dhëna të kufizuara moderimi — lloji i veprimit, arsyeja, koha dhe identifikues pseudonimë — mund të ruhen pas fshirjes kur kjo është e nevojshme për të mbrojtur përdoruesit e tjerë dhe për të parandaluar abuzimin e përsëritur, si dhe të dhënat që jemi të detyruar me ligj t'i ruajmë. Këto nuk të identifikojnë publikisht. Të dhënat e fshira mund të mbeten në kopjet rezervë derisa ato të skadojnë.",
         "timing_h": "Sa zgjat",
         "timing_p": "Fshirja brenda aplikacionit është e menjëhershme. Një kërkesë me email trajtohet brenda 30 ditësh nga verifikimi, zakonisht shumë më shpejt.",
     },
@@ -346,7 +345,7 @@ FORM = {
 
 COMPANY = {
     "en": {
-        "eyebrow": "Company details",
+        "eyebrow": "Operator details",
         "title": "Who operates CrashPricer",
         "lede": "The identity of the operator behind the app, its store listings and this website.",
         "labels": {
@@ -354,11 +353,11 @@ COMPANY = {
             "address": "Registered address", "email": "Contact email",
             "site": "Website", "role": "Data controller", "auth": "Supervisory authority",
         },
-        "role": "CrashPricer is the data controller for personal data processed in the app, the accounts system and the repair marketplace.",
+        "role": "The operator controls personal data processed in the app, the accounts system and the repair marketplace.",
         "auth": "Information and Privacy Agency of Kosovo.",
     },
     "sq": {
-        "eyebrow": "Të dhënat e kompanisë",
+        "eyebrow": "Të dhënat e operatorit",
         "title": "Kush e operon CrashPricer",
         "lede": "Identiteti i operatorit pas aplikacionit, listimeve në dyqane dhe kësaj faqeje.",
         "labels": {
@@ -366,7 +365,7 @@ COMPANY = {
             "address": "Adresa e regjistruar", "email": "Emaili i kontaktit",
             "site": "Faqja", "role": "Kontrolluesi i të dhënave", "auth": "Autoriteti mbikëqyrës",
         },
-        "role": "CrashPricer është kontrolluesi i të dhënave personale që përpunohen në aplikacion, në sistemin e llogarive dhe në tregun e riparimeve.",
+        "role": "Operatori kontrollon të dhënat personale që përpunohen në aplikacion, në sistemin e llogarive dhe në tregun e riparimeve.",
         "auth": "Agjencia për Informim dhe Privatësi e Kosovës.",
     },
 }
@@ -519,11 +518,12 @@ def build_deletion(lang: str) -> str:
     )
 
 
-def build_company(lang: str) -> str:
+def build_company(lang: str, operator_name: str) -> str:
     c = COMPANY[lang]
     lab = c["labels"]
     rows = [
         (lab["app"], APP_NAME),
+        (lab["operator"], esc(operator_name)),
         (lab["email"], f'<a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>'),
         (lab["site"], f'<a href="https://{SITE_DOMAIN}">{SITE_DOMAIN}</a>'),
         (lab["role"], esc(c["role"])),
@@ -556,7 +556,7 @@ def main() -> None:
             # Not in PAGES: it is the landing page for the emailed link, not a
             # destination anyone navigates to, so it stays out of the footer.
             "delete-account-confirm": build_deletion_confirm(lang),
-            "company": build_company(lang),
+            "company": build_company(lang, data["OPERATOR_NAME"]),
         }
         for name, markup in pages.items():
             path = out_dir / f"{name}.html"
