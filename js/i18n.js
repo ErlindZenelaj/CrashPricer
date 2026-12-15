@@ -81,7 +81,7 @@
     'FOR REPAIR SHOPS': 'PËR SERVISET',
     'Messages': 'Mesazhet',
     'In-app messaging': 'Mesazhe në aplikacion',
-    'Example Auto Repair': 'Example Auto Repair',
+    'Example Auto Repair': 'Servisi Shembull',
     'Does 9:00 work for drop-off?': 'A mund ta sjellësh veturën në orën 9:00?',
     'Example conversation': 'Shembull bisede',
     'Driver': 'Shoferi',
@@ -304,6 +304,9 @@
       'Në të 22 komunat e Kosovës në nisje, me vlerësime në euro. Rajone të tjera vijnë më pas.',
 
     /* — closing — */
+    'Example rear bumper estimate': 'Shembull vlerësimi për parakolpin e pasmë',
+    'The repair shop confirms the final price.': 'Servisi konfirmon çmimin përfundimtar.',
+    'App availability': 'Disponueshmëria e aplikacionit',
     'Coming soon': 'Së shpejti',
     'Download CrashPricer, photograph the damage, and know what you’re dealing with before anyone quotes you a number.':
       'Shkarko CrashPricer, fotografo dëmtimin dhe mëso me çfarë ke të bësh para se dikush të të japë një shifër.',
@@ -372,6 +375,15 @@
   function apply(next) {
     lang = next;
     const sq = next === 'sq';
+
+    for (const image of document.querySelectorAll('img[data-capture]')) {
+      const stem = `assets/app/web/${sq ? 'sq/' : ''}${image.dataset.capture}`;
+      const srcset = `${stem}-480.jpg 480w, ${stem}.jpg 780w`;
+      if (image.getAttribute('srcset') !== srcset) {
+        image.srcset = srcset;
+        image.src = `${stem}.jpg`;
+      }
+    }
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {

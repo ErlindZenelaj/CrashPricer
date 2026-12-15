@@ -22,7 +22,7 @@
   const shop = document.querySelector('.shop-scroll');
   const messages = document.getElementById('messages');
   const chat = messages && messages.querySelector('.messaging');
-  /* the scroll-driven gallery in cinematic.css, when the browser has it */
+  /* Native scroll animation support for the hero phone. */
   const timeline = CSS.supports('animation-timeline: scroll()');
   const progress = document.querySelector('.reading-progress');
   const main = document.getElementById('top');
@@ -64,20 +64,12 @@
      negative top margin, see the CSS); its own progress starts after that.
      Read once per width — 100svh does not change with the phone toolbar. */
   const lead = (el) => (el ? Math.max(0, -parseFloat(getComputedStyle(el).marginTop) || 0) : 0);
-  let cardLead = 0, shopLead = 0;
+  let cardLead = 0;
   function measureLeads() {
-    cardLead = lead(expand); shopLead = lead(shop);
-    /* the gallery's scroll timeline (see the CSS) runs over the page's own
-       scroll offsets: from where the shop section's held screen ends to
-       where its pinned stage lets go, the same stretch placeGallery uses */
-    if (timeline && shop) {
-      const top = shop.getBoundingClientRect().top + scrollY;
-      put(shop, '--shop-from', `${Math.round(top + shopLead)}px`);
-      put(shop, '--shop-to', `${Math.round(top + shop.offsetHeight - shopLead)}px`);
-    }
+    cardLead = lead(expand);
   }
   measureLeads();
-  /* anything above that changes height (fonts, the language) moves it */
+  /* Re-measure when the page size changes, including after translation. */
   if (window.ResizeObserver) new ResizeObserver(() => measureLeads()).observe(main);
 
   /* The card opens over the first 80% of its stage and holds open for
@@ -112,13 +104,12 @@
     const expandR = expand && !staticCard.matches ? expand.getBoundingClientRect() : null;
     const expandH = expand ? expand.offsetHeight : 0;
     const rects = layers.map((layer) => layer.getBoundingClientRect());
-    let seams = null, docH = 0, shopR = null, shopH = 0, chatR = null;
+    let seams = null, docH = 0, shopR = null, chatR = null;
     if (!still) {
       seams = curtains.map((a) => ({ a, end: a.offsetTop + a.offsetHeight }));
       docH = document.documentElement.scrollHeight;
       shopR = shop.getBoundingClientRect();
       chatR = chat.getBoundingClientRect();
-      shopH = shop.offsetHeight;
     }
 
     /* ── write ── */
@@ -164,14 +155,7 @@
       setFlag(a, 'is-lifting', edge > 0 && edge < vh);
     }
     put(progress, 'transform', `scaleX(${clamp(sy / Math.max(1, docH - vh)).toFixed(4)})`);
-    /* the shop gallery follows the scroll the whole way through its pinned
-       stretch (see placeGallery) */
-    if (shopR.bottom > 0 && shopR.top < vh) {
-      const f = clamp((-shopR.top - shopLead) / Math.max(1, shopH - 2 * shopLead)) * 2;
-      /* where the CSS scroll timeline moves the phones, only the tabs follow */
-      if (timeline) setActive(Math.round(f) % 3);
-      else placeGallery(f);
-    }
+
   }
   function queue() { if (!frame) frame = requestAnimationFrame(update); }
 
@@ -416,8 +400,11 @@
   const buttons = [...document.querySelectorAll('[data-showcase]')];
   const devices = [...document.querySelectorAll('[data-device]')];
   const caption = document.querySelector('.showcase-caption');
-  const showcase = document.querySelector('.shop-scroll .app-showcase');
-  const captions = ['Choose your coverage area to find nearby repair requests.', 'Send a price and repair dates, then track your offers.', 'See drop-off and pickup dates, and message the customer from the booking.'];
+  const captions = [
+    'Set your service area to see nearby repair requests.',
+    'Review the offers you’ve sent, including prices and repair dates.',
+    'Check drop-off and pickup dates or message the customer from the booking.'
+  ];
   let active = -1;
   let placed = 0;
   let spread = innerWidth < 600 ? 145 : 280;
@@ -433,47 +420,23 @@
     caption.textContent = window.snapT ? window.snapT(captions[index]) : captions[index];
   }
 
-  /* Each phone sits (its index - f) places from the front, where f runs
-     0 → 2 through the pinned stretch, so the gallery moves for as long as
-     the page does. Stepping only at each third left long stretches where
-     the screen sat still under a moving finger, which reads as a stalled
-     scroll. Places wrap round the back, fading out as they cross. */
-  /* Each step eases: the front phone rests for GALLERY_HOLD of the step at
-     either end, then glides to the next place. Linear, no phone was ever
-     centred for more than an instant, so the gallery read as a constant
-     drift with a dead stop at the end. The CSS keyframes are this same
-     formula, written out by tools/gallery-keyframes.py (HOLD there). */
-  const GALLERY_HOLD = 0.14;
-  function easeStep(f) {
-    const whole = Math.min(Math.floor(f), 1);
-    const u = clamp((f - whole - GALLERY_HOLD) / (1 - 2 * GALLERY_HOLD));
-    return whole + u * u * (3 - 2 * u);
-  }
-
-  function placeGallery(raw) {
-    placed = raw;
-    const f = easeStep(raw);
+  /* The selected tab, caption and foreground phone share one index. */
+  function placeGallery(index) {
+    placed = index;
     devices.forEach((device, i) => {
-      const d = (((i - f + 1.5) % 3) + 3) % 3 - 1.5;
+      const d = (((i - index + 1.5) % 3) + 3) % 3 - 1.5;
       const near = Math.min(1, Math.abs(d));
       const fade = clamp((1.5 - Math.abs(d)) * 2);
       put(device, 'transform', `translateX(${(d * spread).toFixed(1)}px) translateY(${(near * 60).toFixed(1)}px) rotate(${(d * 12).toFixed(2)}deg) scale(${(1 - near * 0.16).toFixed(4)})`);
       put(device, 'opacity', ((1 - near * 0.5) * fade).toFixed(3));
       put(device, 'zIndex', near < 0.5 ? '3' : '1');
+      device.setAttribute('aria-hidden', String(i !== index));
     });
-    setActive(Math.round(f) % 3);
+    setActive(index);
   }
 
-  /* A tab, while the gallery is pinned, scrolls to that phone's place —
-     the scroll then brings it forward. Unpinned (reduced motion) it simply
-     shows that phone. */
   buttons.forEach((button, index) => button.addEventListener('click', () => {
-    if (!reduced.matches && showcase && getComputedStyle(showcase).position === 'sticky') {
-      const span = shop.offsetHeight - 2 * shopLead;
-      scrollTo({ top: shop.offsetTop + shopLead + span * (index / 2) + (index ? 1 : 0), behavior: 'smooth' });
-    } else {
-      placeGallery(index);
-    }
+    placeGallery(index);
   }));
   let galleryWidth = innerWidth;
   addEventListener('resize', () => {

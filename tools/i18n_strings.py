@@ -34,7 +34,7 @@ class Collect(HTMLParser):
         if a.get("data-i18n"):
             self.html_ids.append(a["data-i18n"])
         if not self.depth_skip:
-            for key in ("aria-label", "placeholder", "title"):
+            for key in ("aria-label", "alt", "placeholder", "title"):
                 if a.get(key) and HAS_LETTER.search(a[key]):
                     self.out.append(("@" + key, a[key].strip()))
 

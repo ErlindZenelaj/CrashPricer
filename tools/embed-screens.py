@@ -67,15 +67,19 @@ def inline_stylesheets(page):
 def responsive_captures(page):
     def tag(m):
         before, stem, name, after = m.group(1), m.group(2), m.group(3), m.group(4)
-        if not os.path.isfile(os.path.join(ROOT, stem + '-480.jpg')):
-            raise SystemExit('Missing 480 px capture: %s-480.jpg (sips --resampleWidth 480)' % stem)
+        localized = os.path.join('assets', 'app', 'web', 'sq', name)
+        for path in (stem, localized):
+            for suffix in ('.jpg', '-480.jpg'):
+                asset = path + suffix
+                if not os.path.isfile(os.path.join(ROOT, asset)):
+                    raise SystemExit('Missing capture: ' + asset)
         attrs = before + after
-        extra = ' srcset="%s-480.jpg 480w, %s.jpg 780w"' % (stem, stem)
+        extra = ' data-capture="%s" srcset="%s-480.jpg 480w, %s.jpg 780w"' % (name, localized, localized)
         if 'sizes=' not in attrs:
             extra += ' sizes="%s"' % SIZES
         if 'fetchpriority=' not in attrs:
             extra += ' fetchpriority="low"'
-        return '<img%ssrc="%s.jpg"%s%s />' % (before, stem, extra, after.rstrip())
+        return '<img%ssrc="%s.jpg"%s%s />' % (before, localized, extra, after.rstrip())
     return CAPTURE.sub(tag, page)
 
 

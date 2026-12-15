@@ -1064,7 +1064,7 @@
     width: min(100%, 420px);
     transform: translate(-50%, -50%);
   }
-  .phonestage .phone { transform: translate3d(0, 46vh, 0) scale(.86); }
+  .phonestage .phone { transform: translate3d(0, 29vh, 0) scale(.86); }
 
   .steps {
     position: absolute; inset: auto 0 0;

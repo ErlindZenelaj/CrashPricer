@@ -144,7 +144,7 @@
     const settle = ease(clamp(p / SETTLED));
     const scale  = isSmall ? lerp(0.86, 1, settle) : lerp(0.9, 1, settle);
     const shiftY = isSmall
-      ? lerp(46, -10, settle)                    // sits below the hero copy, then rises
+      ? lerp(29, -10, settle)                    // sits below the hero copy, then rises
       : lerp(4, 0, settle);
     const floatY = Math.sin(p * Math.PI * 4) * (isSmall ? 0.4 : 1.1);
 
