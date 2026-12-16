@@ -23,6 +23,7 @@
   const chat = messages && messages.querySelector('.messaging');
   /* Native scroll animation support for the hero phone. */
   const timeline = CSS.supports('animation-timeline: scroll()');
+  const nativeOpening = timeline && typeof CSS.registerProperty === 'function';
   const progress = document.querySelector('.reading-progress');
   const main = document.getElementById('top');
   const curtains = [...document.querySelectorAll('[data-curtain]')];
@@ -72,10 +73,18 @@
     }));
     const lead = (el) => Math.max(0, -parseFloat(getComputedStyle(el).marginTop) || 0);
     const shopLead = lead(shop);
+    const mobile = innerWidth <= 960;
+    const vh = mobile ? cardStage.offsetHeight : innerHeight;
+    const cardLead = lead(expand);
+    const cardBox = bounds.get(expand);
+    const cardStart = cardBox.top + cardLead;
+    const cardHold = Math.max(1, cardBox.height - vh - cardLead);
     return {
       bounds,
-      vh: innerWidth <= 960 ? cardStage.offsetHeight : innerHeight,
-      cardLead: lead(expand),
+      vh,
+      openFrom: cardStart - (mobile ? vh * 0.2 : 0),
+      openTo: cardStart + cardHold * (mobile ? 0.65 : 0.8),
+      useNativeOpening: mobile && nativeOpening,
       shopLead,
       shopDistance: Math.max(1, bounds.get(shop).height - showcase.offsetHeight - shopLead),
       docHeight: document.documentElement.scrollHeight,
@@ -85,19 +94,17 @@
   const geometryObserver = new ResizeObserver(invalidateGeometry);
   [main, ...layers, showcase].forEach((el) => geometryObserver.observe(el));
 
-  /* The card opens over the first 80% of its stage so the walkthrough
-     arrives after it has settled. */
-  function opening(r, h, vh, cardLead) {
-    if (!expand) return 1;
-    if (!r) {                                   // reduced motion: open and unpinned
-      put(expand, '--x', null);
-      put(walkthrough, '--lift', null);
-      return 1;
-    }
-    const x = clamp((-r.top - cardLead) / Math.max(1, h - vh - cardLead) / 0.8);
-    put(expand, '--x', ease(x).toFixed(4));
-    /* then the open card lifts off the walkthrough pinned beneath it */
-    put(walkthrough, '--lift', ease(clamp(1 - r.bottom / vh)).toFixed(4));
+  /* On mobile the background starts opening under the hero's curtain.
+     Safari can move the sticky stage before it dispatches a scroll event,
+     so keep the opening on the browser's scroll timeline where supported. */
+  function opening(sy, bottom, { vh, openFrom, openTo, useNativeOpening }, still) {
+    const native = !still && useNativeOpening;
+    const x = still ? 1 : clamp((sy - openFrom) / Math.max(1, openTo - openFrom));
+    setFlag(expand, 'has-native-open', native);
+    put(expand, '--open-from', native ? `${openFrom}px` : null);
+    put(expand, '--open-to', native ? `${openTo}px` : null);
+    put(expand, '--tour-open', still || native ? null : ease(x).toFixed(4));
+    put(walkthrough, '--lift', still ? null : ease(clamp(1 - bottom / vh)).toFixed(4));
     return x;
   }
 
@@ -106,7 +113,7 @@
     const sy = scrollY;
     const still = reduced.matches;
     if (!geometry) geometry = measureGeometry();
-    const { bounds, vh, cardLead, shopLead, shopDistance, docHeight, seams } = geometry;
+    const { bounds, vh, shopLead, shopDistance, docHeight, seams } = geometry;
 
     // Only the sticky elements need a fresh screen position as we scroll.
     const heroBox = bounds.get(hero);
@@ -115,7 +122,7 @@
       ? pin.getBoundingClientRect().top
       : heroR.top;
     const expandBox = bounds.get(expand);
-    const expandR = still ? null : { top: expandBox.top - sy, bottom: expandBox.bottom - sy };
+    const cardBottom = expandBox.bottom - sy;
     const shopBox = bounds.get(shop);
     const shopBottom = shopBox.bottom - sy;
     const shopPosition = !still && shopBox.top < sy + vh && shopBottom > 0
@@ -139,7 +146,7 @@
       }
     }
     travel(heroR, boxTop, heroBox.height, vh);
-    const x = opening(expandR, expandBox.height, vh, cardLead);
+    const x = opening(sy, cardBottom, geometry, still);
     /* the card's price glyphs stay unrendered while the hero still covers
        the whole screen (see the CSS); a quarter screen early, so they are
        there before the hero's edge comes up */
@@ -419,6 +426,7 @@
 
   const buttons = [...document.querySelectorAll('[data-showcase]')];
   const devices = [...document.querySelectorAll('[data-device]')];
+  const galleryCount = devices.length;
   const caption = document.querySelector('.showcase-caption');
   const captions = [
     'Set your service area to see nearby repair requests.',
@@ -429,7 +437,8 @@
   let placed = 0;
   let scrollChapter = 0;
   let manuallySelected = false;
-  let spread = innerWidth < 600 ? 145 : 280;
+  let galleryFrame = 0;
+  const mobileGallery = matchMedia('(max-width: 599px)');
 
   /* the tabs and the caption follow whichever phone is nearest the front */
   function setActive(index) {
@@ -443,19 +452,29 @@
     caption.textContent = window.snapT ? window.snapT(captions[index]) : captions[index];
   }
 
-  /* The selected tab, caption and foreground phone share one index. */
-  function placeGallery(position) {
-    placed = position;
-    const index = Math.round(position);
+  function galleryOffset(index, position) {
+    const half = galleryCount / 2;
+    return (index - position + galleryCount + half) % galleryCount - half;
+  }
+
+  /* Give crossing phones enough room on narrow screens that the stacking
+     change happens in the gap between them. The far phone wraps at zero opacity. */
+  function placeGallery(position, selected) {
+    placed = (position + galleryCount) % galleryCount;
+    const index = Math.round(placed) % galleryCount;
+    const fraction = placed % 1;
+    const mobile = mobileGallery.matches;
+    const passing = mobile ? 4 * fraction * (1 - fraction) : 0;
+    const spread = mobile ? 145 + 80 * passing ** 2 : 280;
     devices.forEach((device, i) => {
-      const d = ((i - position + 4.5) % 3) - 1.5;
+      const d = galleryOffset(i, placed);
       const near = Math.min(1, Math.abs(d));
       const fade = clamp((1.5 - Math.abs(d)) * 2);
-      put(device, 'transform', `translateX(${(d * spread).toFixed(1)}px) translateY(${(near * 60).toFixed(1)}px) rotate(${(d * 12).toFixed(2)}deg) scale(${(1 - near * 0.16).toFixed(4)})`);
+      put(device, 'transform', `translateX(${(d * spread).toFixed(1)}px) translateY(${(near * 60).toFixed(1)}px) rotate(${(d * (12 - 4 * passing)).toFixed(2)}deg) scale(${(1 - near * 0.16).toFixed(4)})`);
       put(device, 'opacity', ((1 - near * 0.5) * fade).toFixed(3));
       put(device, 'zIndex', i === index ? '3' : '1');
     });
-    setActive(index);
+    setActive(selected ?? index);
   }
 
   function followGallery(position) {
@@ -464,24 +483,37 @@
     if (chapter !== scrollChapter) {
       scrollChapter = chapter;
       manuallySelected = false;
+      cancelAnimationFrame(galleryFrame);
+      galleryFrame = 0;
     }
-    if (manuallySelected) return;
-    setFlag(shop, 'is-scroll-driven', true);
-    if (position !== placed) placeGallery(position);
+    if (!manuallySelected && position !== placed) placeGallery(position);
   }
 
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
+  function selectGallery(index) {
     manuallySelected = true;
-    setFlag(shop, 'is-scroll-driven', false);
-    placeGallery(index);
-  }));
-  let galleryWidth = innerWidth;
-  addEventListener('resize', () => {
-    if (innerWidth === galleryWidth) return;
-    galleryWidth = innerWidth;
-    spread = innerWidth < 600 ? 145 : 280;
-    placeGallery(placed);
-  }, {passive:true});
+    cancelAnimationFrame(galleryFrame);
+    galleryFrame = 0;
+    const from = placed;
+    const distance = galleryOffset(index, from);
+    if (reduced.matches || Math.abs(distance) < 0.001) {
+      placeGallery(index);
+      return;
+    }
+    setActive(index);
+    const start = performance.now();
+    const duration = 300;
+    function animate(time) {
+      const progress = clamp((time - start) / duration);
+      placeGallery(from + distance * ease(progress), index);
+      galleryFrame = progress < 1 ? requestAnimationFrame(animate) : 0;
+    }
+    galleryFrame = requestAnimationFrame(animate);
+  }
+  buttons.forEach((button, index) => button.addEventListener('click', () => selectGallery(index)));
+  mobileGallery.addEventListener('change', () => placeGallery(placed, active));
+  reduced.addEventListener('change', () => {
+    if (reduced.matches && galleryFrame) selectGallery(active);
+  });
   addEventListener('crashpricer:lang', () => { const i = active; active = -1; setActive(i); });
   placeGallery(0);
 
