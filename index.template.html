@@ -2,6 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<script>
+(() => {
+  const navigation = performance.getEntriesByType('navigation')[0];
+  if (navigation?.type !== 'reload') return;
+
+  // A refresh starts at the hero, even after an in-page menu link.
+  const restoration = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
+  if (location.hash) {
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
+  addEventListener('pageshow', () => {
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      history.scrollRestoration = restoration;
+    });
+  }, { once: true });
+})();
+</script>
 <!-- Albanian is the default, applied by js/i18n.js over the English markup.
      Until it has run, the page is hidden so nobody sees the English flash
      first; the timeout shows it regardless if that script never arrives. -->
