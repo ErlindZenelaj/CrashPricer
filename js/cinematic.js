@@ -12,8 +12,6 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  /* reduced motion gets the open, unpinned card (see CSS) */
-  const staticCard = matchMedia('(prefers-reduced-motion: reduce)');
 
   const nav = document.getElementById('nav');
   const hero = document.querySelector('.spot-hero');
@@ -61,23 +59,35 @@
     el.classList.toggle(name, on);
   }
 
-  /* A held section first spends one screen under the one before it (its
-     negative top margin, see the CSS); its own progress starts after that.
-     Read once per width — 100svh does not change with the phone toolbar. */
-  const lead = (el) => (el ? Math.max(0, -parseFloat(getComputedStyle(el).marginTop) || 0) : 0);
-  let cardLead = 0, shopLead = 0;
-  function measureLeads() {
-    cardLead = lead(expand);
-    shopLead = lead(shop);
+  let geometry;
+  function invalidateGeometry() {
+    geometry = null;
+    queue();
   }
-  measureLeads();
-  /* Re-measure when the page size changes, including after translation. */
-  if (window.ResizeObserver) new ResizeObserver(() => measureLeads()).observe(main);
+  function measureGeometry() {
+    const sy = scrollY;
+    const bounds = new Map(layers.map((layer) => {
+      const rect = layer.getBoundingClientRect();
+      return [layer, { top: rect.top + sy, bottom: rect.bottom + sy, height: rect.height }];
+    }));
+    const lead = (el) => Math.max(0, -parseFloat(getComputedStyle(el).marginTop) || 0);
+    const shopLead = lead(shop);
+    return {
+      bounds,
+      vh: innerWidth <= 960 ? cardStage.offsetHeight : innerHeight,
+      cardLead: lead(expand),
+      shopLead,
+      shopDistance: Math.max(1, bounds.get(shop).height - showcase.offsetHeight - shopLead),
+      docHeight: document.documentElement.scrollHeight,
+      seams: curtains.map((section) => ({ section, end: section.offsetTop + section.offsetHeight })),
+    };
+  }
+  const geometryObserver = new ResizeObserver(invalidateGeometry);
+  [main, ...layers, showcase].forEach((el) => geometryObserver.observe(el));
 
-  /* The card opens over the first 80% of its stage and holds open for
-     the rest, so the walkthrough arrives already settled. r is the card's
-     rect, measured before anything was written this frame. */
-  function opening(r, h, vh) {
+  /* The card opens over the first 80% of its stage so the walkthrough
+     arrives after it has settled. */
+  function opening(r, h, vh, cardLead) {
     if (!expand) return 1;
     if (!r) {                                   // reduced motion: open and unpinned
       put(expand, '--x', null);
@@ -94,30 +104,26 @@
   function update() {
     frame = 0;
     const sy = scrollY;
-    /* Mobile stages use svh. Safari's toolbar changes innerHeight while
-       scrolling, so it must not change the animation's progress. */
-    const vh = innerWidth <= 960 && cardStage ? cardStage.offsetHeight : innerHeight;
     const still = reduced.matches;
+    if (!geometry) geometry = measureGeometry();
+    const { bounds, vh, cardLead, shopLead, shopDistance, docHeight, seams } = geometry;
 
-    /* ── read: every measurement, before the first write ── */
-    const heroR = hero ? hero.getBoundingClientRect() : null;
-    const boxTop = hero && cut && !cut.native ? (cut.pinned ? pin.getBoundingClientRect().top : heroR.top) : 0;
-    const heroH = hero ? hero.offsetHeight : 0;
-    const expandR = expand && !staticCard.matches ? expand.getBoundingClientRect() : null;
-    const expandH = expand ? expand.offsetHeight : 0;
-    const rects = layers.map((layer) => layer.getBoundingClientRect());
-    let seams = null, docH = 0, shopR = null, chatR = null, shopPosition = null;
-    if (!still) {
-      seams = curtains.map((a) => ({ a, end: a.offsetTop + a.offsetHeight }));
-      docH = document.documentElement.scrollHeight;
-      shopR = shop.getBoundingClientRect();
-      if (shopR.top < vh && shopR.bottom > 0) {
-        // Start after the driver curtain clears and finish as the gallery unpins.
-        const pinnedDistance = shopR.height - showcase.offsetHeight - shopLead;
-        shopPosition = clamp((-shopR.top - shopLead) / Math.max(1, pinnedDistance)) * (devices.length - 1);
-      }
-      chatR = chat.getBoundingClientRect();
-    }
+    // Only the sticky elements need a fresh screen position as we scroll.
+    const heroBox = bounds.get(hero);
+    const heroR = { top: heroBox.top - sy, bottom: heroBox.bottom - sy };
+    const boxTop = cut && !cut.native && heroR.bottom > 0
+      ? pin.getBoundingClientRect().top
+      : heroR.top;
+    const expandBox = bounds.get(expand);
+    const expandR = still ? null : { top: expandBox.top - sy, bottom: expandBox.bottom - sy };
+    const shopBox = bounds.get(shop);
+    const shopBottom = shopBox.bottom - sy;
+    const shopPosition = !still && shopBox.top < sy + vh && shopBottom > 0
+      ? clamp((sy - shopBox.top - shopLead) / shopDistance) * (devices.length - 1)
+      : null;
+    const chatR = !still && chat && shopBottom > 0 && shopBottom < vh
+      ? chat.getBoundingClientRect()
+      : null;
 
     /* ── write ── */
     /* The messages section plays in once the shop curtain above it has
@@ -126,12 +132,14 @@
        whatever it was, so it never flickers at the edge. */
     if (messages && chat) {
       setFlag(messages, 'is-armed', !still);
-      if (still) setFlag(messages, 'is-in', true);
-      else if (shopR.bottom < chatR.top + chatR.height * 0.3) setFlag(messages, 'is-in', true);
-      else if (shopR.bottom > Math.min(chatR.bottom, vh)) setFlag(messages, 'is-in', false);
+      if (still || shopBottom <= 0 || (chatR && shopBottom < chatR.top + chatR.height * 0.3)) {
+        setFlag(messages, 'is-in', true);
+      } else if (!chatR || shopBottom > chatR.bottom) {
+        setFlag(messages, 'is-in', false);
+      }
     }
-    travel(heroR, boxTop, heroH, vh);
-    const x = opening(expandR, expandH, vh);
+    travel(heroR, boxTop, heroBox.height, vh);
+    const x = opening(expandR, expandBox.height, vh, cardLead);
     /* the card's price glyphs stay unrendered while the hero still covers
        the whole screen (see the CSS); a quarter screen early, so they are
        there before the hero's edge comes up */
@@ -140,10 +148,9 @@
     /* light-on-dark chrome while a dark section is under the bar — the
        opening card counts as light once it has nearly filled the screen */
     let dark = false;
-    for (let i = 0; i < layers.length; i++) {
-      const r = rects[i];
-      if (r.top <= NAV_LINE && r.bottom > NAV_LINE) {
-        dark = layers[i].hasAttribute('data-dark') && (layers[i] !== expand || x < 0.85);
+    for (const [layer, box] of bounds) {
+      if (box.top <= sy + NAV_LINE && box.bottom > sy + NAV_LINE) {
+        dark = layer.hasAttribute('data-dark') && (layer !== expand || x < 0.85);
         break;
       }
     }
@@ -157,11 +164,11 @@
     /* Curtains: while a section's bottom edge crosses the screen it lifts
        away with the scan line lit on that edge. The section beneath is
        held by the browser (sticky, see the CSS), not from here. */
-    for (const { a, end } of seams) {
+    for (const { section, end } of seams) {
       const edge = end - sy;
-      setFlag(a, 'is-lifting', edge > 0 && edge < vh);
+      setFlag(section, 'is-lifting', edge > 0 && edge < vh);
     }
-    put(progress, 'transform', `scaleX(${clamp(sy / Math.max(1, docH - vh)).toFixed(4)})`);
+    put(progress, 'transform', `scaleX(${clamp(sy / Math.max(1, docHeight - vh)).toFixed(4)})`);
     if (shopPosition !== null) followGallery(shopPosition);
   }
   function queue() { if (!frame) frame = requestAnimationFrame(update); }
@@ -171,19 +178,18 @@
     if (reduced.matches) {
       for (const a of curtains) setFlag(a, 'is-lifting', false);
     }
-    measureLeads();
-    queue();
+    invalidateGeometry();
   }
 
   addEventListener('scroll', queue, { passive:true });
-  /* On phones the toolbar sliding in and out fires resize with only the
-     height changed; nothing here depends on that, so measuring waits for a
-     real change of width (see the hero's re-measure below). */
   const widthWatch = () => { let known = innerWidth; return () => { const w = innerWidth; if (w === known) return false; known = w; return true; }; };
   const widthChanged = widthWatch();
-  addEventListener('resize', () => { if (widthChanged()) measureLeads(); queue(); }, { passive:true });
+  addEventListener('resize', () => {
+    // The mobile stage uses svh, which is stable as the browser toolbar moves.
+    if (widthChanged() || innerWidth > 960) invalidateGeometry();
+  }, { passive:true });
+  addEventListener('crashpricer:lang', invalidateGeometry);
   reduced.addEventListener('change', settle);
-  staticCard.addEventListener('change', queue);
   queue();
 
   /* The spotlights come up as their section arrives, not on page load. */
@@ -363,7 +369,11 @@
     const nativeSurround = cut.native && cut.mobile;
     put(hero, '--hp', nativeSurround ? null : hp.toFixed(4));
     setFlag(hero, 'is-travelling', moving && !nativeSurround);
-    if (moving) restScan();     // the cut lands on the estimate, as the card shows it
+    if (moving) {
+      // Do not replay the side phones' entrance when returning to the top.
+      if (!nativeSurround) setFlag(hero, 'has-travelled', true);
+      restScan();
+    }
     setFlag(hero, 'is-cleared', hp > 0.56);     // copy fully faded: out of reach too
     if (cut.native) return;                    // the browser handles counter-scroll
     const e = ease(hp);

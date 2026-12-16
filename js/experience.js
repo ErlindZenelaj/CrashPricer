@@ -81,12 +81,13 @@
   /* The section slides in underneath the card above it
      (a negative top margin) and is uncovered as that card lifts away.
      The story starts once it is fully uncovered. */
-  let lead = 0;
-  function readLead() { lead = Math.max(0, -parseFloat(getComputedStyle(experience).marginTop) || 0); }
-
-  function readScroll() {
-    const span = experience.offsetHeight - stage.offsetHeight - lead;
-    return span > 0 ? clamp((-experience.getBoundingClientRect().top - lead) / span) : 0;
+  let start = 0;
+  let span = 0;
+  function measureStory() {
+    const lead = Math.max(0, -parseFloat(getComputedStyle(experience).marginTop) || 0);
+    start = experience.getBoundingClientRect().top + scrollY + lead;
+    span = experience.offsetHeight - stage.offsetHeight - lead;
+    kick();
   }
 
   function onPointer(e) {
@@ -119,9 +120,10 @@
   }
 
   /* ---------- frame ---------- */
+  let lastOut = -1;
   function frame() {
     if (!inView) { running = false; return; }
-    const p = readScroll();
+    const p = span > 0 ? clamp((scrollY - start) / span) : 0;
     cur.mx = lerp(cur.mx, target.mx, 0.06);
     cur.my = lerp(cur.my, target.my, 0.06);
 
@@ -129,8 +131,11 @@
 
     /* hero copy leaves */
     const out = ease(clamp(p / HERO_OUT));
-    hero.style.opacity   = String(1 - out);
-    hero.style.transform = `translate3d(0, ${-46 * out}px, 0) scale(${1 - 0.045 * out})`;
+    if (out !== lastOut) {
+      lastOut = out;
+      hero.style.opacity = String(1 - out);
+      hero.style.transform = `translate3d(0, ${-46 * out}px, 0) scale(${1 - 0.045 * out})`;
+    }
 
     setChapter(chapterAt(p));
 
@@ -192,11 +197,13 @@
   ).observe(experience);
 
   addEventListener('scroll', kick, { passive: true });
-  // The sticky stage only resizes when its CSS viewport height or width changes.
-  new ResizeObserver(() => { readLead(); kick(); }).observe(stage);
+  const storyObserver = new ResizeObserver(measureStory);
+  [stage, experience, document.getElementById('hero-top'), document.getElementById('tour')]
+    .forEach((el) => storyObserver.observe(el));
+  addEventListener('crashpricer:lang', measureStory);
   small.addEventListener('change', () => { layout(); kick(); });
   stage.addEventListener('pointermove', onPointer, { passive: true });
   stage.addEventListener('pointerleave', () => { target.mx = 0; target.my = 0; kick(); }, { passive: true });
 
-  readLead();
+  measureStory();
 })();

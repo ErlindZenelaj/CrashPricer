@@ -170,6 +170,7 @@ html { scroll-padding-top: 90px; }
  .rig__fan { animation:drift 7.5s ease-in-out 2s infinite alternate; }
  .rig__shaft, .rig__screen::after { animation:sweep 1.3s ease-in-out 1.35s backwards; }
  .spot-hero.is-paused .rig__fan, .spot-hero.is-paused .rig__side { animation-play-state:paused; }
+ .spot-hero.has-travelled .rig__side { animation-name:none, drift; }
  .spot-hero.is-travelling .rig__fan, .spot-hero.is-travelling .rig__side { animation:none; transition:none; }
  .rig::before, .rig__floor, .rig__shaft { opacity:clamp(0, calc(1 - var(--hp, 0) * 1.5), 1); }
 }
@@ -205,16 +206,24 @@ html { scroll-padding-top: 90px; }
 /* ══════════ FROM SCAN TO PRICE ══════════
    After the Scroll Expansion Hero reference: a card opens into the
    full walkthrough. Native scroll drives --x (0 → 1) across a short
-   sticky stage; nothing captures the wheel. The card is the panel
-   clipped down, so the screenshots inside never resize.          */
+   sticky stage. The panel background grows around the screenshots
+   while they keep their size.          */
 .expand { position:relative; height:calc(1.9 * var(--scene-height)); background:var(--charcoal); --x:0; }
 .expand__stage { position:sticky; top:0; height:var(--scene-height); min-height:640px; overflow:hidden;
  --pw:clamp(150px, calc((var(--scene-height) - 300px) / 2.3), 250px);
  --ph:calc(var(--pw) * 2.168 - 21px);
  --cw:calc(var(--pw) + 56px);
  --ch:calc(var(--ph) + 56px); }
-.expand__panel { position:absolute; inset:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr); place-items:center; padding-top:72px; background:#EEF2EC; color:var(--ink);
- clip-path:inset(max(0px, calc(((100% - var(--ch)) / 2 + 36px) * (1 - var(--x)))) max(0px, calc((100% - var(--cw)) / 2 * (1 - var(--x)))) max(0px, calc(((100% - var(--ch)) / 2 - 36px) * (1 - var(--x)))) round calc(30px * (1 - var(--x)))); }
+.expand__panel { position:absolute; inset:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr); place-items:center; padding-top:72px; background:#EEF2EC; color:var(--ink); }
+@media (prefers-reduced-motion:no-preference) {
+ /* Clip the flat background independently so opening the card doesn't
+    repeatedly clip and paint the phone captures and their shadows. */
+ .expand__panel { background:transparent; }
+ .expand__panel::before { content:""; position:absolute; inset:0; z-index:-1;
+  background:var(--panel-fill, #EEF2EC);
+  clip-path:inset(max(0px, calc(((100% - var(--ch)) / 2 + 36px) * (1 - var(--x)))) max(0px, calc((100% - var(--cw)) / 2 * (1 - var(--x)))) max(0px, calc(((100% - var(--ch)) / 2 - 36px) * (1 - var(--x)))) round calc(30px * (1 - var(--x)))); }
+ .expand__side { opacity:clamp(0, calc((var(--x) - .28) * 3), 1); }
+}
 .expand__head { position:absolute; left:var(--gutter); right:var(--gutter); top:calc(50% + 36px - var(--ph) / 2 - 104px); text-align:center; opacity:clamp(0, calc(var(--x) * 2.4 - 1.4), 1); transform:translateY(calc((1 - var(--x)) * 24px)); }
 .expand__head h2 { margin-top:10px; font-size:clamp(1.75rem, 1rem + 2vw, 2.9rem); letter-spacing:-.045em; }
 /* centred on the middle screen even when the strip is wider than the stage */
@@ -259,8 +268,8 @@ html { scroll-padding-top: 90px; }
    phone visible when it does, then bring in the card and its decoration. */
 @media (min-width:961px) and (prefers-reduced-motion:no-preference) {
  .expand { --reveal:clamp(0, calc(var(--x) * 9), 1); }
- .expand__panel { background:rgb(238 242 236 / var(--reveal)); }
- .expand__side, .portal { opacity:var(--reveal); }
+ .expand__panel { --panel-fill:rgb(238 242 236 / var(--reveal)); }
+ .portal { opacity:var(--reveal); }
 }
 
 /* up to tablet width the three screens do not fit side by side at a
