@@ -20,6 +20,7 @@
   const expand = document.querySelector('.expand');
   const walkthrough = document.getElementById('experience');
   const shop = document.querySelector('.shop-scroll');
+  const showcase = shop.querySelector('.app-showcase');
   const messages = document.getElementById('messages');
   const chat = messages && messages.querySelector('.messaging');
   /* Native scroll animation support for the hero phone. */
@@ -64,9 +65,10 @@
      negative top margin, see the CSS); its own progress starts after that.
      Read once per width — 100svh does not change with the phone toolbar. */
   const lead = (el) => (el ? Math.max(0, -parseFloat(getComputedStyle(el).marginTop) || 0) : 0);
-  let cardLead = 0;
+  let cardLead = 0, shopLead = 0;
   function measureLeads() {
     cardLead = lead(expand);
+    shopLead = lead(shop);
   }
   measureLeads();
   /* Re-measure when the page size changes, including after translation. */
@@ -104,11 +106,16 @@
     const expandR = expand && !staticCard.matches ? expand.getBoundingClientRect() : null;
     const expandH = expand ? expand.offsetHeight : 0;
     const rects = layers.map((layer) => layer.getBoundingClientRect());
-    let seams = null, docH = 0, shopR = null, chatR = null;
+    let seams = null, docH = 0, shopR = null, chatR = null, shopPosition = null;
     if (!still) {
       seams = curtains.map((a) => ({ a, end: a.offsetTop + a.offsetHeight }));
       docH = document.documentElement.scrollHeight;
       shopR = shop.getBoundingClientRect();
+      if (shopR.top < vh && shopR.bottom > 0) {
+        // Start after the driver curtain clears and finish as the gallery unpins.
+        const pinnedDistance = shopR.height - showcase.offsetHeight - shopLead;
+        shopPosition = clamp((-shopR.top - shopLead) / Math.max(1, pinnedDistance)) * (devices.length - 1);
+      }
       chatR = chat.getBoundingClientRect();
     }
 
@@ -155,7 +162,7 @@
       setFlag(a, 'is-lifting', edge > 0 && edge < vh);
     }
     put(progress, 'transform', `scaleX(${clamp(sy / Math.max(1, docH - vh)).toFixed(4)})`);
-
+    if (shopPosition !== null) followGallery(shopPosition);
   }
   function queue() { if (!frame) frame = requestAnimationFrame(update); }
 
@@ -315,6 +322,7 @@
       k: cardPhone.offsetWidth / heroPhone.offsetWidth,
       // A short desktop window can be smaller than the pin's minimum height.
       native: timeline && (innerWidth <= 960 || pin.offsetHeight === vh),
+      mobile: innerWidth <= 960,
     };
     if (cut.native) {
       /* Measure once; CSS handles the moving phone on the scroll timeline,
@@ -351,8 +359,10 @@
     const hold = Math.max(heroH - pinH, vh * 0.3);
     const hp = clamp((-heroR.top - Math.max(0, pinH - vh)) / hold);
     const moving = hp > 0.005;
-    put(hero, '--hp', hp.toFixed(4));
-    setFlag(hero, 'is-travelling', moving);
+    // Native mobile animates the surround together with the phone.
+    const nativeSurround = cut.native && cut.mobile;
+    put(hero, '--hp', nativeSurround ? null : hp.toFixed(4));
+    setFlag(hero, 'is-travelling', moving && !nativeSurround);
     if (moving) restScan();     // the cut lands on the estimate, as the card shows it
     setFlag(hero, 'is-cleared', hp > 0.56);     // copy fully faded: out of reach too
     if (cut.native) return;                    // the browser handles counter-scroll
@@ -407,6 +417,8 @@
   ];
   let active = -1;
   let placed = 0;
+  let scrollChapter = 0;
+  let manuallySelected = false;
   let spread = innerWidth < 600 ? 145 : 280;
 
   /* the tabs and the caption follow whichever phone is nearest the front */
@@ -417,25 +429,40 @@
       button.classList.toggle('is-active', i === index);
       button.setAttribute('aria-pressed', String(i === index));
     });
+    devices.forEach((device, i) => device.setAttribute('aria-hidden', String(i !== index)));
     caption.textContent = window.snapT ? window.snapT(captions[index]) : captions[index];
   }
 
   /* The selected tab, caption and foreground phone share one index. */
-  function placeGallery(index) {
-    placed = index;
+  function placeGallery(position) {
+    placed = position;
+    const index = Math.round(position);
     devices.forEach((device, i) => {
-      const d = (((i - index + 1.5) % 3) + 3) % 3 - 1.5;
+      const d = ((i - position + 4.5) % 3) - 1.5;
       const near = Math.min(1, Math.abs(d));
       const fade = clamp((1.5 - Math.abs(d)) * 2);
       put(device, 'transform', `translateX(${(d * spread).toFixed(1)}px) translateY(${(near * 60).toFixed(1)}px) rotate(${(d * 12).toFixed(2)}deg) scale(${(1 - near * 0.16).toFixed(4)})`);
       put(device, 'opacity', ((1 - near * 0.5) * fade).toFixed(3));
-      put(device, 'zIndex', near < 0.5 ? '3' : '1');
-      device.setAttribute('aria-hidden', String(i !== index));
+      put(device, 'zIndex', i === index ? '3' : '1');
     });
     setActive(index);
   }
 
+  function followGallery(position) {
+    const chapter = Math.round(position);
+    // A tap stays selected until scrolling reaches another chapter.
+    if (chapter !== scrollChapter) {
+      scrollChapter = chapter;
+      manuallySelected = false;
+    }
+    if (manuallySelected) return;
+    setFlag(shop, 'is-scroll-driven', true);
+    if (position !== placed) placeGallery(position);
+  }
+
   buttons.forEach((button, index) => button.addEventListener('click', () => {
+    manuallySelected = true;
+    setFlag(shop, 'is-scroll-driven', false);
     placeGallery(index);
   }));
   let galleryWidth = innerWidth;

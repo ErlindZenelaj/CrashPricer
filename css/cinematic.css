@@ -323,7 +323,8 @@ html { scroll-padding-top: 90px; }
 .showcase-tabs button { padding:12px 23px; border:1px solid #ffffff28; border-radius:30px; color:#c3cdd9; font-size:12px; cursor:pointer; transition:background .25s,color .25s; }
 .showcase-tabs button.is-active { background:#31d573; color:#0e1a2b; border-color:#31d573; }
 .showcase-stage { position:relative; height:680px; margin-top:40px; perspective:1400px; overflow:hidden; }
-.showcase-phone { left:calc(50% - 135px); top:20px; transition:transform .85s cubic-bezier(.22,1,.36,1),opacity .85s,filter .85s; }
+.showcase-phone { left:calc(50% - 135px); top:20px; transition:transform .45s var(--e-out),opacity .45s; }
+.shop-scroll.is-scroll-driven .showcase-phone { transition:none; }
 .showcase-caption { text-align:center; color:#bfcdcf; font-size:13px; }
 /* the shop side shares the hero's ground and light */
 .sec--charcoal { background:var(--charcoal); }
@@ -490,7 +491,7 @@ html { scroll-padding-top: 90px; }
  /* the two pinned stages grow by the screen they are held under */
  #tour { height:calc(3.2 * var(--scene-height)); }
  #shops { height:auto; }
- #shops::after { content:""; display:block; height:calc(1.2 * var(--scene-height)); }
+ #shops::after { content:""; display:block; height:calc(2.5 * var(--scene-height)); }
  /* the rest hold their content with sticky, starting where it already
     sits (below the section's top padding), for one screen of scroll */
  #messages > .wrap, #faq > .wrap, #get > .wrap { position:sticky; top:var(--sec-y); }
@@ -585,9 +586,39 @@ html { scroll-padding-top: 90px; }
   animation-range:var(--hero-from) var(--hero-held), var(--hero-held) var(--hero-to);
  }
  }
+ /* Keep the surround on the same compositor timeline as the centre phone
+    on mobile. A scroll event can reach script a frame after Safari scrolls. */
+ @media (max-width:960px) and (prefers-reduced-motion:no-preference) {
+ .spot-hero.has-native-cut .rig__side,
+ .spot-hero.has-native-cut .spot-hero__copy,
+ .spot-hero.has-native-cut .rig::before,
+ .spot-hero.has-native-cut .rig__floor {
+  animation:linear both;
+  animation-timeline:scroll(root block);
+  animation-range:var(--hero-from) var(--hero-held);
+ }
+ .spot-hero.has-native-cut .rig__side { animation-name:hero-side-fold; }
+ .spot-hero.has-native-cut .spot-hero__copy { animation-name:hero-copy-exit; }
+ .spot-hero.has-native-cut .rig::before,
+ .spot-hero.has-native-cut .rig__floor { animation-name:hero-light-exit; }
+ }
  @media (max-width:560px) and (prefers-reduced-motion:no-preference) {
  .spot-hero__pin { padding-top:96px; }
  }
+}
+@keyframes hero-side-fold {
+ 0% { opacity:1; transform:translateX(calc(var(--side) * var(--spread))) translateZ(var(--depth)) rotate(calc(var(--side) * var(--tilt))) scale(var(--size)); }
+ 62.5% { opacity:0; }
+ 100% { opacity:0; transform:translateX(0) translateZ(var(--depth)) rotate(0deg) scale(var(--size)); }
+}
+@keyframes hero-copy-exit {
+ 0% { opacity:1; translate:0 0; }
+ 56% { opacity:0; }
+ 100% { opacity:0; translate:0 -40px; }
+}
+@keyframes hero-light-exit {
+ 0% { opacity:1; }
+ 66.67%, 100% { opacity:0; }
 }
 @keyframes hero-glide {
  from { transform:translate3d(0,0,0) scale(1); }
