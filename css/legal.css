@@ -441,6 +441,8 @@
   background: transparent;
   color: var(--ink);
 }
+.doc__cta + .doc__back,
+.doc__back + .doc__back { margin: 12px 0 0 8px; }
 .doc__back:hover {
   transform: translateY(-1px);
   border-color: var(--text-4);
@@ -516,6 +518,6 @@
   .doc__form { margin-inline: -6px; }
   .doc__form .doc__cta,
   .doc__confirm .doc__cta,
-  .doc__confirm .doc__back { width: 100%; }
+  .doc__confirm .doc__back { width: 100%; margin-left: 0; }
   .doc__foot-inner { align-items: flex-start; flex-direction: column; }
 }
