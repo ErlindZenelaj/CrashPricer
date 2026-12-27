@@ -308,6 +308,7 @@
     'The repair shop confirms the final price.': 'Servisi konfirmon çmimin përfundimtar.',
     'App availability': 'Disponueshmëria e aplikacionit',
     'Coming soon': 'Së shpejti',
+    'Get the app': 'Shkarko aplikacionin',
     'Download CrashPricer, photograph the damage, and know what you’re dealing with before anyone quotes you a number.':
       'Shkarko CrashPricer, fotografo dëmtimin dhe mëso me çfarë ke të bësh para se dikush të të japë një shifër.',
     'Get started': 'Fillo tani',
@@ -332,7 +333,7 @@
   /* Lines that carry inline markup translate whole, by id. */
   const SQ_HTML = {
     'why-h': 'Dëmtimi është stresues.<br />Por <em>procesi</em> nuk ka pse të jetë.',
-    'final-2': 'vjen <em>së shpejti</em>',
+    'final-2': 'është në <em>App Store</em>',
   };
 
   /* Curly and straight quotes have to compare equal — the markup uses one and
