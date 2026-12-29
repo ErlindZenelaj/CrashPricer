@@ -5,6 +5,19 @@
   const query = new URLSearchParams(window.location.search);
   const destination = query.get('to');
 
+  if (/Android/i.test(navigator.userAgent)) {
+    document.querySelector('[data-store-link]').remove();
+    document.querySelector('[data-store-copy]').remove();
+    document.querySelector('[data-android-copy]').hidden = false;
+  }
+
+  const setLabel = (label) => {
+    button.textContent = label;
+    document.querySelectorAll('[data-open-label]').forEach((element) => {
+      element.textContent = label;
+    });
+  };
+
   if (destination !== 'offer' && destination !== 'offers') return;
 
   const offerId = query.get('id');
@@ -13,10 +26,10 @@
 
   if (destination === 'offer' && guid.test(offerId ?? '') && guid.test(requestId ?? '')) {
     button.href = `crashpricer://offer/${offerId}?requestId=${requestId}`;
-    button.textContent = button.dataset.offerLabel;
+    setLabel(button.dataset.offerLabel);
     return;
   }
 
   button.href = 'crashpricer://offers';
-  button.textContent = button.dataset.offersLabel;
+  setLabel(button.dataset.offersLabel);
 })();
